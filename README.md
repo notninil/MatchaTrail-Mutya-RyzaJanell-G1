@@ -9,7 +9,7 @@ MatchaTrail is a Django web app for Cebu matcha lovers. Explorers log the cafés
 
 For local development without PostgreSQL credentials, set `DJANGO_USE_SQLITE=1` in `.env`, together with a generated `DJANGO_SECRET_KEY` and `DJANGO_DEBUG=1`. This uses an ignored local `db.sqlite3` file. Install dependencies, then run `python manage.py migrate` and `python manage.py runserver`. Set `DJANGO_USE_SQLITE=0` to use the PostgreSQL configuration below; the two databases keep separate data.
 
-1. Install Python 3.10+ and PostgreSQL 14+. Create a PostgreSQL database and a login role that owns it. For example, in `psql` as a PostgreSQL administrator:
+1. Install Python 3.10+. If you use Supabase, get the PostgreSQL URI from the project's **Connect** panel and continue to step 2. If you run PostgreSQL 14+ locally, configure it to accept TLS connections and create a database and a login role that owns it. For example, in `psql` as a PostgreSQL administrator:
 
    ```sql
    CREATE ROLE matchatrail LOGIN;
@@ -30,12 +30,16 @@ For local development without PostgreSQL credentials, set `DJANGO_USE_SQLITE=1` 
    python -c "from django.core.management.utils import get_random_secret_key; print(get_random_secret_key())"
    ```
 
-3. Copy `.env.example` to `.env`. Set the generated value as a double-quoted `DJANGO_SECRET_KEY` and enter your database credentials. For Supabase, use the PostgreSQL connection details from the direct connection or session pooler and set `POSTGRES_SSLMODE=require`. Never commit `.env`; it is listed in `.gitignore`.
+3. If you do not already have an `.env`, copy `.env.example` to `.env`. Set the generated value as a double-quoted `DJANGO_SECRET_KEY`. For PostgreSQL, set `DJANGO_USE_SQLITE=0` and set `DATABASE_URL` to your Supabase direct or session-pooler URI, or to your local PostgreSQL URI (`postgresql://matchatrail:PASSWORD@localhost:5432/matchatrail`). Replace placeholders and percent-encode any reserved characters in the password. Django requires TLS for PostgreSQL. Keep `.env` private.
 
 4. Run `python manage.py migrate` and `python manage.py runserver`.
 5. Open http://127.0.0.1:8000/register/ and create an Explorer account.
 
-Run `python manage.py test` with a PostgreSQL role that can create test databases.
+Run `python manage.py test` against a separate, disposable PostgreSQL development server/database using a role that can create test databases. Never point tests at a production or shared grading database. Use TLS as required by settings. Verify the active engine with `python manage.py shell -c "from django.db import connection; print(connection.vendor)"`. SQLite is not final PD3 database evidence.
+
+Run the check-in suite with `python manage.py test checkins -v 2` and the full suite with `python manage.py test -v 2`. The verbose output lists each test and its result. The test runner creates and removes a separate test database. Use PostgreSQL to exercise the duplicate-constraint error path.
+
+Disposable PostgreSQL 18 is the verified test environment. A read-only probe through the Supabase session pooler connected in 0.729 seconds and three `SELECT 1` queries took 89–103 ms each. The original Supabase test hang has not been reproduced or conclusively resolved. Use Supabase for manual browser verification with designated demo records and disposable PostgreSQL for automated tests.
 
 ## Role-based dashboards
 
@@ -94,19 +98,25 @@ An Explorer records a visit to a café: the drink they tried, a 1-5 rating, an o
 
 ## Demo data and test accounts
 
-Load the sample cafés and check-ins with:
+On a disposable development or grading database, run the following command to create or refresh sample cafés and create any missing demo accounts:
 
 ```text
 python manage.py seed_demo
 ```
 
-| Role | Username | Password |
+Create check-ins through the UI. The seed command assigns **Demo Matcha House** and **Demo Whisk & Leaf** to the demo Café Owner.
+
+| Role | Username | Password environment variable |
 |---|---|---|
-| Explorer | `explorer_demo` | `Matcha!demo-2026` |
-| Café Owner | `owner_demo` | `Matcha!demo-2026` |
+| Explorer | `explorer_demo` | `MATCHATRAIL_DEMO_EXPLORER_PASSWORD` |
+| Café Owner | `owner_demo` | `MATCHATRAIL_DEMO_OWNER_PASSWORD` |
+
+For a new account, supply its password through the process environment or enter it at the hidden terminal prompt. Django validates supplied passwords. Regular reruns preserve existing account passwords. Use `python manage.py seed_demo --rotate-passwords` only for an intentional rotation on the designated demo database and supply both new passwords.
+
+Share grading credentials privately with the instructor through the agreed submission channel. Use unique disposable passwords for grading accounts. Previously published demo credentials remain visible in historical commits and PD2 reports. Any account still using a published password remains exposed until its password is rotated.
 
 ## Branching
 
 - `main`: stable code only, changed through pull requests.
 - `develop`: integration branch.
-- `feature/<name>`: one branch per feature, merged into `develop` by pull request.
+- PD3 work branches: `fix/<issue>`, `hardening/<area>`, `test/<area>`; open pull requests into `develop`. Retain merged branches. Release via a pull request from `develop` into `main`; no direct main commits.
