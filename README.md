@@ -115,8 +115,39 @@ For a new account, supply its password through the process environment or enter 
 
 Share grading credentials privately with the instructor through the agreed submission channel. Use unique disposable passwords for grading accounts. Previously published demo credentials remain visible in historical commits and PD2 reports. Any account still using a published password remains exposed until its password is rotated.
 
+## Deployment (PD4)
+
+**Deployment Link:** _to be added once the Render service is live_
+
+Deployment target: Render (free web service) from the `main` branch, with Supabase hosted PostgreSQL. The Render service has not been created yet. Nothing secret is stored in the repository.
+
+### Production settings
+
+- `DEBUG` is off unless `DJANGO_DEBUG=1` is set, so the deployed site never runs with debug on.
+- `DJANGO_SECRET_KEY` and `DATABASE_URL` are environment variables set on Render.
+- `ALLOWED_HOSTS` and `CSRF_TRUSTED_ORIGINS` include the deployment domain (Render's `RENDER_EXTERNAL_HOSTNAME` is added automatically; extra domains go in `DJANGO_ALLOWED_HOSTS` and `DJANGO_CSRF_TRUSTED_ORIGINS`).
+- Static files are collected with `collectstatic` and served by WhiteNoise.
+- The site runs on gunicorn (`matchatrail.wsgi:application`), not `runserver`.
+- Cookies are HTTPS-only and the proxy's `X-Forwarded-Proto` header is trusted.
+
+### Deployment steps
+
+1. Push the work to `develop` through a `deploy/<task>` pull request, then merge `develop` into `main` through a pull request.
+2. In Supabase, copy the **Session pooler** connection string (the direct connection is IPv6-only and does not work from Render's free tier).
+3. In Render, choose **New > Blueprint** (uses `render.yaml`) or **New > Web Service** for this repository with branch `main`.
+   - Build command: `./build.sh` (installs requirements, runs `collectstatic`, applies migrations to Supabase)
+   - Start command: `gunicorn matchatrail.wsgi:application`
+4. Set the environment variables in the Render dashboard: `DJANGO_SECRET_KEY` (generated), `DJANGO_DEBUG=0`, `DATABASE_URL` (Supabase session pooler URI), and `PYTHON_VERSION=3.12.3`.
+5. Run `python manage.py seed_demo` on your own computer with `DATABASE_URL` in your local `.env` pointing at the same Supabase database, supplying the test passwords through the `MATCHATRAIL_DEMO_EXPLORER_PASSWORD` and `MATCHATRAIL_DEMO_OWNER_PASSWORD` environment variables (never commit them).
+6. Open the Deployment Link in a private window and test login, the check-in feature and an invalid URL (custom 404).
+
+### Test accounts (deployed site)
+
+_Test accounts per role will be listed here after `seed_demo` runs on the deployed database._
+
 ## Branching
 
 - `main`: stable code only, changed through pull requests.
 - `develop`: integration branch.
+- PD4 deployment work: `deploy/<task>` (e.g. `deploy/production-settings`) and `fix/<issue>` for bug fixes; open pull requests into `develop`, then release from `develop` into `main`.
 - PD3 work branches: `fix/<issue>`, `hardening/<area>`, `test/<area>`; open pull requests into `develop`. Retain merged branches. Release via a pull request from `develop` into `main`; no direct main commits.

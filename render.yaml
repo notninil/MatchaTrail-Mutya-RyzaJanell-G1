@@ -1,0 +1,22 @@
+# Render Blueprint for MatchaTrail (free web service, deployed from the main branch).
+# Secrets are NOT stored here: set DATABASE_URL in the Render dashboard (sync: false).
+services:
+  - type: web
+    name: matchatrail
+    runtime: python
+    plan: free
+    branch: main
+    buildCommand: ./build.sh
+    startCommand: gunicorn matchatrail.wsgi:application
+    healthCheckPath: /login/
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.3
+      - key: DJANGO_DEBUG
+        value: "0"
+      - key: DJANGO_SECRET_KEY
+        generateValue: true
+      - key: DATABASE_URL
+        sync: false
+      - key: DJANGO_ALLOWED_HOSTS
+        value: localhost,127.0.0.1
