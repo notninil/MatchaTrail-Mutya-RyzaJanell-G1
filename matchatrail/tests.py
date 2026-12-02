@@ -15,7 +15,9 @@ class ProductionSettingsTests(SimpleTestCase):
                if not k.startswith("DJANGO_") and k != "RENDER_EXTERNAL_HOSTNAME"}
         env.update(self.BASE_ENV)
         env.update(extra)
-        with mock.patch.dict(os.environ, env, clear=True):
+        # Ignore the developer's real .env so these tests only see the variables set above.
+        with mock.patch.dict(os.environ, env, clear=True), \
+                mock.patch("dotenv.load_dotenv", lambda *args, **kwargs: False):
             from matchatrail import settings
             return importlib.reload(settings)
 
