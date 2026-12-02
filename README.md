@@ -138,7 +138,7 @@ Deployment target: Render (free web service) from the `main` branch, with Supaba
    - Build command: `./build.sh` (installs requirements, runs `collectstatic`, applies migrations to Supabase)
    - Start command: `gunicorn matchatrail.wsgi:application`
 4. Set the environment variables in the Render dashboard: `DJANGO_SECRET_KEY` (generated), `DJANGO_DEBUG=0`, `DATABASE_URL` (Supabase session pooler URI), and `PYTHON_VERSION=3.12.3`.
-5. After the first deploy, open the Render shell and create the demo data with `python manage.py seed_demo` (it asks for the test account passwords).
+5. Run `python manage.py seed_demo` on your own computer with `DATABASE_URL` in your local `.env` pointing at the same Supabase database, supplying the test passwords through the `MATCHATRAIL_DEMO_EXPLORER_PASSWORD` and `MATCHATRAIL_DEMO_OWNER_PASSWORD` environment variables (never commit them).
 6. Open the Deployment Link in a private window and test login, the check-in feature and an invalid URL (custom 404).
 
 ### Test accounts (deployed site)
