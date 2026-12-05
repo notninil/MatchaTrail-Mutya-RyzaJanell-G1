@@ -241,12 +241,10 @@ class CheckInTests(TestCase):
             )
         self.assertEqual(self.checkin_snapshot(), before)
 
-    def test_postgresql_duplicate_is_reported_after_database_rejection(self):
-        if connection.vendor != "postgresql":
-            self.skipTest("PostgreSQL constraint diagnostics are required.")
+    def test_duplicate_is_reported_after_database_rejection(self):
         self.create_own()
         before = self.checkin_snapshot()
-        # Bypass the pre-save duplicate query to exercise PostgreSQL's constraint path.
+        # Bypass the pre-save duplicate query to exercise the database constraint.
         with patch.object(CheckInForm, "clean", ModelForm.clean):
             response = self.client.post(self.create_url, self.data)
         self.assertContains(response, "You already checked in")

@@ -10,6 +10,7 @@ from django.urls import reverse
 from django.views.decorators.http import require_http_methods
 
 from checkins.models import Cafe, CheckIn
+from matchatrail.database import unique_violation
 from .forms import ProfileForm, RegistrationForm
 from .models import User
 
@@ -77,10 +78,8 @@ def profile(request):
             with transaction.atomic():
                 form.save()
 
-        except IntegrityError:
-            if not User.objects.filter(
-                email__iexact=form.cleaned_data["email"]
-            ).exclude(pk=request.user.pk).exists():
+        except IntegrityError as error:
+            if unique_violation(error) != "accounts_email_ci_unique":
                 raise
 
             form.add_error(
@@ -114,7 +113,8 @@ def register(request):
                 "accounts_email_ci_unique": "email",
                 "accounts_username_ci_unique": "username",
                 "accounts_user_username_key": "username",
-            }.get(error.__cause__.diag.constraint_name)
+                "accounts_user.username": "username",
+            }.get(unique_violation(error))
 
             if field is None:
                 raise

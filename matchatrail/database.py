@@ -1,5 +1,6 @@
 import os
 import re
+import sqlite3
 from urllib.parse import urlsplit
 
 import dj_database_url
@@ -75,3 +76,16 @@ def database_config(base_dir, process_postgres, on_render):
         "OPTIONS": {"sslmode": "require"},
         **CONNECTION_SETTINGS,
     }
+
+
+def unique_violation(error):
+    """Return the constraint name or SQLite column list for a duplicate write."""
+    cause = error.__cause__
+    if getattr(cause, "sqlstate", None) == "23505":
+        return cause.diag.constraint_name
+    if isinstance(cause, sqlite3.IntegrityError) and str(cause).startswith("UNIQUE constraint failed: "):
+        detail = str(cause).removeprefix("UNIQUE constraint failed: ")
+        if detail.startswith("index '") and detail.endswith("'"):
+            return detail[7:-1]
+        return detail
+    return None
