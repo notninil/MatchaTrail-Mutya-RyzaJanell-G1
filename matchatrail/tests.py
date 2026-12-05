@@ -24,7 +24,8 @@ def read_settings(path=SETTINGS_FILE):
 class ProductionSettingsTests(SimpleTestCase):
     """PD4 Part 1: production settings are driven by environment variables."""
 
-    BASE_ENV = {"DJANGO_SECRET_KEY": "test-secret", "DJANGO_USE_SQLITE": "1"}
+    RENDER_KEY = "abcdefghijklmnopqrstuvwxyz0123456789ABCDEFG="
+    BASE_ENV = {"DJANGO_SECRET_KEY": RENDER_KEY, "DJANGO_USE_SQLITE": "1"}
 
     def load_settings(self, **extra):
         with mock.patch.dict(os.environ, self.BASE_ENV | extra, clear=True), \
@@ -57,6 +58,29 @@ class ProductionSettingsTests(SimpleTestCase):
         )
         self.assertIn("matchatrail.onrender.com", module.ALLOWED_HOSTS)
         self.assertIn("https://matchatrail.onrender.com", module.CSRF_TRUSTED_ORIGINS)
+
+    def test_render_accepts_blueprint_generated_key_format_and_secures_cookies(self):
+        module = self.load_settings(RENDER="true", DJANGO_USE_SQLITE="0", DATABASE_URL=self.URL)
+        self.assertEqual(module.SECRET_KEY, self.RENDER_KEY)
+        self.assertFalse(module.DEBUG)
+        self.assertTrue(module.SESSION_COOKIE_SECURE)
+        self.assertTrue(module.CSRF_COOKIE_SECURE)
+        self.assertEqual(module.SECURE_HSTS_SECONDS, 31536000)
+
+    def test_render_rejects_missing_or_weak_secret_key_without_echoing_it(self):
+        for key in ("", "short-placeholder", "a" * 60, "django-insecure-" + self.RENDER_KEY):
+            with self.subTest(length=len(key)), self.assertRaisesMessage(
+                ImproperlyConfigured, "Set a strong, generated DJANGO_SECRET_KEY in the Render environment.",
+            ) as caught:
+                self.load_settings(RENDER="true", DJANGO_SECRET_KEY=key)
+            if key:
+                self.assertNotIn(key, str(caught.exception))
+
+    def test_render_rejects_debug_even_when_postgres_is_configured(self):
+        with self.assertRaisesMessage(ImproperlyConfigured, "DJANGO_DEBUG=1 is unavailable on Render"):
+            self.load_settings(
+                RENDER="true", DJANGO_DEBUG="1", DJANGO_USE_SQLITE="0", DATABASE_URL=self.URL,
+            )
 
     def test_whitenoise_serves_collected_static_files(self):
         module = self.load_settings()
@@ -107,6 +131,11 @@ class ProductionSettingsTests(SimpleTestCase):
                 self.assertEqual(module.SECRET_KEY, "from-file")
                 self.assertEqual(module.DATABASES["default"]["PORT"], "5432")
             with mock.patch.dict(os.environ, {"RENDER": "true"}, clear=True):
+                with self.assertRaisesMessage(ImproperlyConfigured, "Set a strong, generated DJANGO_SECRET_KEY"):
+                    read_settings(settings_path)
+            with mock.patch.dict(
+                os.environ, {"RENDER": "true", "DJANGO_SECRET_KEY": self.RENDER_KEY}, clear=True,
+            ):
                 with self.assertRaisesMessage(ImproperlyConfigured, "in the Render environment"):
                     read_settings(settings_path)
 
@@ -158,9 +187,9 @@ class ProductionSettingsTests(SimpleTestCase):
             "ENGINE": "django.db.backends.sqlite3", "NAME": module.BASE_DIR / "db.sqlite3",
         })
 
-    def test_render_rejects_sqlite_even_with_debug_and_postgres_url(self):
+    def test_render_rejects_sqlite_even_with_postgres_url(self):
         with self.assertRaisesMessage(ImproperlyConfigured, "SQLite is unavailable on Render"):
-            self.load_settings(RENDER="true", DJANGO_DEBUG="1", DATABASE_URL=self.URL)
+            self.load_settings(RENDER="true", DATABASE_URL=self.URL)
 
     def test_render_rejects_missing_or_invalid_postgres(self):
         with self.assertRaisesMessage(ImproperlyConfigured, "in the Render environment"):

@@ -6,12 +6,12 @@ services:
     runtime: python
     plan: free
     branch: main
-    buildCommand: ./build.sh
-    startCommand: gunicorn matchatrail.wsgi:application
+    buildCommand: bash build.sh
+    startCommand: gunicorn --bind "0.0.0.0:$PORT" matchatrail.wsgi:application
     healthCheckPath: /login/
     envVars:
       - key: PYTHON_VERSION
-        value: 3.12.3
+        value: "3.14.10"
       - key: DJANGO_DEBUG
         value: "0"
       - key: DJANGO_SECRET_KEY
