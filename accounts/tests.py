@@ -1,6 +1,10 @@
+from unittest.mock import patch
+
+from django.db import IntegrityError
 from django.test import Client, TestCase
 from django.urls import reverse
 
+from .forms import ProfileForm, RegistrationForm
 from .models import User
 
 
@@ -34,6 +38,44 @@ class AccountTests(TestCase):
                 response = self.client.post(reverse("register"), {**self.registration, field: value})
                 self.assertIn(field, response.context["form"].errors)
                 self.assertEqual(User.objects.count(), 2)
+
+    def test_registration_reports_duplicate_writes(self):
+        save = RegistrationForm.save
+        for field, value in (
+            ("username", "explorer"),
+            ("username", "EXPLORER"),
+            ("email", "EXPLORER@EXAMPLE.COM"),
+        ):
+            def save_with_duplicate(form):
+                setattr(form.instance, field, value)
+                return save(form)
+
+            with self.subTest(field=field, value=value), patch.object(
+                RegistrationForm, "save", save_with_duplicate,
+            ):
+                response = self.client.post(reverse("register"), self.registration)
+                self.assertFormError(response.context["form"], field, f"This {field} is already registered.")
+                self.assertEqual(User.objects.count(), 2)
+
+    def test_registration_propagates_unrelated_integrity_errors(self):
+        with patch.object(RegistrationForm, "save", side_effect=IntegrityError("unrelated")):
+            with self.assertRaisesMessage(IntegrityError, "unrelated"):
+                self.client.post(reverse("register"), self.registration)
+        self.assertEqual(User.objects.count(), 2)
+
+    def test_profile_reports_duplicate_email_after_database_rejection(self):
+        self.client.force_login(self.explorer)
+        save = ProfileForm.save
+
+        def save_with_duplicate(form):
+            form.instance.email = self.owner.email.upper()
+            return save(form)
+
+        with patch.object(ProfileForm, "save", save_with_duplicate):
+            response = self.client.post(reverse("profile"), {"email": "available@example.com"})
+        self.assertFormError(response.context["form"], "email", "This email address is already registered.")
+        self.explorer.refresh_from_db()
+        self.assertEqual(self.explorer.email, "explorer@example.com")
 
     def test_anonymous_users_must_log_in(self):
         for name in ("dashboard", "explorer_dashboard", "owner_dashboard"):

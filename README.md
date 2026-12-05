@@ -30,14 +30,23 @@ For local development without PostgreSQL credentials, set `DJANGO_USE_SQLITE=1` 
    python -c "from django.core.management.utils import get_random_secret_key; print(get_random_secret_key())"
    ```
 
-3. If you do not already have an `.env`, copy `.env.example` to `.env`. Set the generated value as a double-quoted `DJANGO_SECRET_KEY`. For PostgreSQL, set `DJANGO_USE_SQLITE=0` and set `DATABASE_URL` to your Supabase direct or session-pooler URI, or to your local PostgreSQL URI (`postgresql://matchatrail:PASSWORD@localhost:5432/matchatrail`). Replace placeholders and percent-encode any reserved characters in the password. Django requires TLS for PostgreSQL. Keep `.env` private.
+3. Place the evaluation `.env` in the project root next to `manage.py`. If you are setting up your own file, copy `.env.example` to `.env` and set the generated value as a double-quoted `DJANGO_SECRET_KEY`. Keep `.env` private.
 
 4. Run `python manage.py migrate` and `python manage.py runserver`.
 5. Open http://127.0.0.1:8000/register/ and create an Explorer account.
 
-Run `python manage.py test` against a separate, disposable PostgreSQL development server/database using a role that can create test databases. Never point tests at a production or shared grading database. Use TLS as required by settings. Verify the active engine with `python manage.py shell -c "from django.db import connection; print(connection.vendor)"`. SQLite is not final PD3 database evidence.
+### Database configuration
 
-Run the check-in suite with `python manage.py test checkins -v 2` and the full suite with `python manage.py test -v 2`. The verbose output lists each test and its result. The test runner creates and removes a separate test database. Use PostgreSQL to exercise the duplicate-constraint error path.
+Django loads the project-root `.env` independently of the terminal's working directory. Existing process environment values take precedence over file values. Database selection happens when Django loads settings.
+
+1. Locally, `DJANGO_USE_SQLITE=1` selects the ignored `db.sqlite3` file. If PostgreSQL is unavailable, select SQLite explicitly and restart Django. SQLite and PostgreSQL keep separate data.
+2. Otherwise, Django uses the process PostgreSQL variables as a group if any are set. Local runs use the file's PostgreSQL variables when the process supplies none. Within that source, a non-empty `DATABASE_URL` wins. Use a PostgreSQL URI with host, user and database, and percent-encode reserved characters in credentials.
+3. Without a URL, set `DB_NAME`, `DB_USER`, `DB_PASSWORD` and `DB_HOST` together. `DB_PORT` defaults to `5432`. Use the literal password for `DB_PASSWORD`. Both PostgreSQL methods require TLS.
+4. Render is detected by the process variables `RENDER=true` or `RENDER_EXTERNAL_HOSTNAME`. Render requires PostgreSQL configuration from its process environment and rejects `DJANGO_USE_SQLITE=1`.
+
+### Automated tests
+
+Run `python manage.py test -v 2` for the full suite or `python manage.py test checkins -v 2` for check-ins. With SQLite selected, Django uses a disposable in-memory test database. For PostgreSQL, use an isolated TLS-enabled server with a role that can create test databases. Never point tests at a production, shared Supabase, or grading database. Both backends exercise the duplicate-write handlers.
 
 Disposable PostgreSQL 18 is the verified test environment. A read-only probe through the Supabase session pooler connected in 0.729 seconds and three `SELECT 1` queries took 89–103 ms each. The original Supabase test hang has not been reproduced or conclusively resolved. Use Supabase for manual browser verification with designated demo records and disposable PostgreSQL for automated tests.
 

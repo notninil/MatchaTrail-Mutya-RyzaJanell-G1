@@ -1,12 +1,15 @@
 import os
 from pathlib import Path
-import dj_database_url
 
 from django.core.exceptions import ImproperlyConfigured
 from dotenv import load_dotenv
 
+from .database import POSTGRES_ENV_NAMES, database_config
+
 BASE_DIR = Path(__file__).resolve().parent.parent
-load_dotenv(BASE_DIR / ".env")
+process_postgres = {name: os.environ[name] for name in POSTGRES_ENV_NAMES if name in os.environ}
+on_render = os.getenv("RENDER", "").lower() == "true" or bool(os.getenv("RENDER_EXTERNAL_HOSTNAME"))
+load_dotenv(BASE_DIR / ".env", override=False)
 SECRET_KEY = os.getenv("DJANGO_SECRET_KEY")
 if not SECRET_KEY:
     raise ImproperlyConfigured("Set DJANGO_SECRET_KEY in .env or the environment.")
@@ -54,18 +57,7 @@ TEMPLATES = [{
         "django.contrib.messages.context_processors.messages",
     ]},
 }]
-if os.getenv("DJANGO_USE_SQLITE") == "1":
-    DATABASES = {"default": {
-        "ENGINE": "django.db.backends.sqlite3",
-        "NAME": BASE_DIR / "db.sqlite3",
-    }}
-else:
-    DATABASE_URL = os.getenv("DATABASE_URL")
-    if not DATABASE_URL:
-        raise ImproperlyConfigured("Set DATABASE_URL in .env (or DJANGO_USE_SQLITE=1).")
-    DATABASES = {"default": dj_database_url.parse(
-        DATABASE_URL, conn_max_age=60, conn_health_checks=True, ssl_require=True,
-    )}
+DATABASES = {"default": database_config(BASE_DIR, process_postgres, on_render)}
 AUTH_USER_MODEL = "accounts.User"
 LOGIN_URL = "login"
 LOGIN_REDIRECT_URL = "dashboard"

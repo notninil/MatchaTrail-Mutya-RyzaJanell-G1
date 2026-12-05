@@ -9,6 +9,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_http_methods
 
 from accounts.models import User
+from matchatrail.database import unique_violation
 
 from .forms import CheckInForm
 from .models import CheckIn
@@ -49,7 +50,10 @@ def _save_checkin(request, form, success_message):
                 form.instance.user = request.user  # always the signed-in user, never client data
                 form.save()
         except IntegrityError as error:
-            if getattr(getattr(error.__cause__, "diag", None), "constraint_name", None) != "checkins_one_per_cafe_per_day":
+            if unique_violation(error) not in {
+                "checkins_one_per_cafe_per_day",
+                "checkins_checkin.user_id, checkins_checkin.cafe_id, checkins_checkin.visited_on",
+            }:
                 raise
             form.add_error(None, "You already checked in at this café on that date.")
         else:
