@@ -1,4 +1,5 @@
 import os
+import re
 from pathlib import Path
 
 from django.core.exceptions import ImproperlyConfigured
@@ -9,12 +10,22 @@ from .database import POSTGRES_ENV_NAMES, database_config
 BASE_DIR = Path(__file__).resolve().parent.parent
 process_postgres = {name: os.environ[name] for name in POSTGRES_ENV_NAMES if name in os.environ}
 on_render = os.getenv("RENDER", "").lower() == "true" or bool(os.getenv("RENDER_EXTERNAL_HOSTNAME"))
+render_secret_key = os.getenv("DJANGO_SECRET_KEY", "") if on_render else ""
 load_dotenv(BASE_DIR / ".env", override=False)
-SECRET_KEY = os.getenv("DJANGO_SECRET_KEY")
+if on_render and (
+    # Render's Blueprint generator encodes 32 random bytes as 44 base64 characters.
+    (len(render_secret_key.strip()) < 50 and not re.fullmatch(r"[A-Za-z0-9+/]{43}=", render_secret_key))
+    or len(set(render_secret_key)) < 5
+    or render_secret_key.startswith("django-insecure-")
+):
+    raise ImproperlyConfigured("Set a strong, generated DJANGO_SECRET_KEY in the Render environment.")
+SECRET_KEY = render_secret_key if on_render else os.getenv("DJANGO_SECRET_KEY")
 if not SECRET_KEY:
     raise ImproperlyConfigured("Set DJANGO_SECRET_KEY in .env or the environment.")
 # DEBUG is off unless DJANGO_DEBUG=1 is set explicitly (local development only).
 DEBUG = os.getenv("DJANGO_DEBUG") == "1"
+if on_render and DEBUG:
+    raise ImproperlyConfigured("DJANGO_DEBUG=1 is unavailable on Render. Set DJANGO_DEBUG=0.")
 
 
 def env_list(name, default=""):
@@ -70,10 +81,10 @@ AUTH_PASSWORD_VALIDATORS = [
     )
 ]
 SESSION_COOKIE_SECURE = CSRF_COOKIE_SECURE = not DEBUG
-# The hosting platform terminates HTTPS and forwards the original scheme in this header.
+# Render redirects public HTTP at its edge and forwards the original HTTPS scheme.
 SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 if not DEBUG:
-    SECURE_HSTS_SECONDS = int(os.getenv("DJANGO_HSTS_SECONDS", "0"))
+    SECURE_HSTS_SECONDS = int(os.getenv("DJANGO_HSTS_SECONDS", "31536000" if on_render else "0"))
     SECURE_CONTENT_TYPE_NOSNIFF = True
 TIME_ZONE = "Asia/Manila"
 USE_TZ = True
