@@ -135,8 +135,8 @@ Deployment target: Render (free web service) from the `main` branch, with Supaba
 - `DEBUG` is off unless `DJANGO_DEBUG=1` is set, so the deployed site never runs with debug on.
 - `DJANGO_SECRET_KEY` and `DATABASE_URL` are environment variables set on Render.
 - `ALLOWED_HOSTS` and `CSRF_TRUSTED_ORIGINS` include the deployment domain (Render's `RENDER_EXTERNAL_HOSTNAME` is added automatically; extra domains go in `DJANGO_ALLOWED_HOSTS` and `DJANGO_CSRF_TRUSTED_ORIGINS`).
-- Static files are collected with `collectstatic` and served by WhiteNoise.
-- The site runs on gunicorn (`matchatrail.wsgi:application`), not `runserver`.
+- The build collects static files into the ignored `staticfiles/` directory. WhiteNoise serves that directory when Gunicorn starts. Local checks with production settings can warn about the missing directory until `collectstatic` runs.
+- Gunicorn serves `matchatrail.wsgi:application` on Render's assigned port. The `/login/` HTTP health check verifies that Django can serve a page for the deployment host. Database connectivity is verified separately during the build migration. If you add a custom domain, include its hostname and HTTPS origin in the Django allowlists.
 - Cookies are HTTPS-only and the proxy's `X-Forwarded-Proto` header is trusted.
 
 ### Deployment steps
@@ -144,11 +144,17 @@ Deployment target: Render (free web service) from the `main` branch, with Supaba
 1. Push the work to `develop` through a `deploy/<task>` pull request, then merge `develop` into `main` through a pull request.
 2. In Supabase, copy the **Session pooler** connection string (the direct connection is IPv6-only and does not work from Render's free tier).
 3. In Render, choose **New > Blueprint** (uses `render.yaml`) or **New > Web Service** for this repository with branch `main`.
-   - Build command: `./build.sh` (installs requirements, runs `collectstatic`, applies migrations to Supabase)
-   - Start command: `gunicorn matchatrail.wsgi:application`
-4. Set the environment variables in the Render dashboard: `DJANGO_SECRET_KEY` (generated), `DJANGO_DEBUG=0`, `DATABASE_URL` (Supabase session pooler URI), and `PYTHON_VERSION=3.12.3`.
+   - Build command: `bash build.sh` (installs requirements, collects static files, and applies migrations to the configured PostgreSQL database)
+   - Start command: `gunicorn --bind "0.0.0.0:$PORT" matchatrail.wsgi:application`
+4. Set the environment variables in the Render dashboard: `DJANGO_SECRET_KEY` (generated), `DJANGO_DEBUG=0`, `DATABASE_URL` (Supabase session pooler URI), and `PYTHON_VERSION=3.14.10`. The Python pin matches Render's supported default and is a security release supported by Django 5.2.
 5. Run `python manage.py seed_demo` on your own computer with `DATABASE_URL` in your local `.env` pointing at the same Supabase database, supplying the test passwords through the `MATCHATRAIL_DEMO_EXPLORER_PASSWORD` and `MATCHATRAIL_DEMO_OWNER_PASSWORD` environment variables (never commit them).
 6. Open the Deployment Link in a private window and test login, the check-in feature and an invalid URL (custom 404).
+
+### Migrations on the free plan
+
+Render's free web services do not have a pre-deploy command, so `bash build.sh` applies migrations after installing dependencies and collecting static files. The script requires Render-mode PostgreSQL configuration and stops on the first failure. It does not seed data.
+
+The database can advance before the new version passes its health check. A failed deploy or code rollback does not roll back completed migrations. Review future migrations for compatibility with the currently running version, check the database target and backup or recovery options before deploying, and schedule changes that could lock tables or interrupt traffic.
 
 ### Test accounts (deployed site)
 
