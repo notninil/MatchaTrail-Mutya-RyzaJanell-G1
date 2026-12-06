@@ -1,13 +1,22 @@
-{% extends "entry_base.html" %}
-{% block title %}Log in{% endblock %}
-{% block entry_eyebrow %}Welcome to MatchaTrail{% endblock %}
-{% block entry_form %}
-<h1 id="entry-title">A familiar place.<br> A fresh start.</h1>
-<p class="intro">Log in to your MatchaTrail account.</p>
-<form method="post" action="{% url 'login' %}" class="account-form">
-  {% csrf_token %}
-  {% include "includes/form_fields.html" with login_form=True %}
-  <button class="button full-width" type="submit">Log in <span aria-hidden="true">→</span></button>
-</form>
-<p class="entry-switch">New here? <a href="{% url 'register' %}">Create an Explorer account</a></p>
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Open your passport{% endblock %}
+{% block layout %}closed-stage{% endblock %}
+{% block content %}
+<section class="closed-passport" aria-labelledby="login-title">
+  <div class="cover-surface">
+    <header class="closed-heading">
+      <span class="closed-wordmark">MatchaTrail</span>
+      {% include "includes/heritage_seal.html" with width=300 height=230 treatment="cover-brand-mark" only %}
+      <h1 id="login-title">Passport</h1>
+      <p>One sip, one destination.</p>
+    </header>
+    <form method="post" action="{% url 'login' %}" class="account-form cover-form" data-pending data-transition="open">
+      {% csrf_token %}
+      {% include "includes/form_fields.html" with login_form=True %}
+      <button class="button gold full-width" type="submit">Open my passport {% include "includes/icon.html" with icon="arrow" %}</button>
+    </form>
+    <p class="cover-switch">New to MatchaTrail? <a href="{% url 'register' %}">Create an Explorer account</a></p>
+  </div>
+</section>
 {% endblock %}

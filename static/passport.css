@@ -1,0 +1,864 @@
+/* The cover, the desk and the paper leaves share one material palette. */
+:root {
+  --cover: #102e23;
+  --paper: #f7edd7;
+  --porcelain: #fcf6e8;
+  --lettering: #d6c394;
+  --binding: #716a53;
+  --blue-stamp: #688f9b;
+  --clay-stamp: #a77753;
+  --lilac-stamp: #9584a0;
+  --page-line: #cdbc98;
+  --page-texture: radial-gradient(circle, rgb(116 88 42 / 9%) .55px, transparent .85px);
+  --cover-texture: radial-gradient(circle, rgb(231 215 153 / 11%) .55px, transparent .8px);
+}
+.passport-room, .passport-public {
+  min-height: 100vh;
+  background: radial-gradient(ellipse at 53% 18%, #f6edd9 0%, #e5d6b9 75%, #ddcdae 100%);
+}
+.passport-room {
+  --page-left: #fcf3df;
+  --page-right: #faf0d9;
+}
+.guestbook-room {
+  --page-left: #f9edda;
+  --page-right: #f8e9d2;
+}
+.book-room-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  max-width: 1470px;
+  margin-inline: auto;
+  padding: .9rem clamp(1rem, 3vw, 2.7rem) .6rem;
+}
+.holder-caption { text-align: right; }
+.holder-caption span, .holder-caption strong { display: block; }
+.holder-caption span {
+  font: 700 .69rem/1.2 var(--mono);
+  color: var(--quiet);
+  text-transform: uppercase;
+  letter-spacing: .1em;
+}
+.passport-room .site-main { padding-block: .45rem 1.35rem; }
+.bookmark-nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: .32rem;
+  padding: 0 clamp(.35rem, 4vw, 3rem);
+  position: relative;
+  z-index: 2;
+}
+.bookmark-nav form { margin-left: auto; }
+.bookmark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .43rem;
+  min-height: 49px;
+  padding: .48rem clamp(.55rem, 2vw, 1.45rem);
+  border: 1px solid #777951;
+  border-bottom: 0;
+  border-radius: 8px 8px 0 0;
+  box-shadow: inset 0 1px rgb(255 255 255 / 45%);
+  color: #203a2e;
+  font-size: .94rem;
+  font-weight: 750;
+  text-decoration: none;
+  transition: transform .18s ease, background .18s ease;
+}
+.bookmark:hover { transform: translateY(-3px); }
+.bookmark-overview { background: #cbd2a8; }
+.bookmark-stamps { background: #c4d3d2; }
+.bookmark-tickets { background: #dfbf96; }
+.bookmark-profile { background: #d2c2d3; }
+.bookmark-settings { background: #ded7b7; }
+[data-desk-theme="night"] .bookmark-settings:not([aria-current]) { background: #cbbd95; }
+.bookmark-logout { background: #eddfc4; }
+.bookmark[aria-current] {
+  background: var(--passport-ink);
+  color: #fff6e2;
+  border-color: var(--passport-ink);
+  box-shadow: none;
+}
+.open-book {
+  position: relative;
+  isolation: isolate;
+  padding: clamp(.56rem, 1.15vw, 1rem);
+  border: 1px solid var(--passport-leather-edge);
+  border-radius: 19px 19px 23px 23px;
+  background-color: var(--passport-primary);
+  background-image: var(--cover-texture), linear-gradient(
+    105deg,
+    var(--passport-leather-light),
+    var(--passport-primary) 22%,
+    var(--passport-primary) 70%,
+    var(--passport-dark)
+  );
+  background-size: 4px 4px, auto;
+  box-shadow: inset 0 0 0 4px rgb(255 255 255 / 5%), 0 5px 0 var(--passport-leather-edge), 0 21px 38px rgb(69 43 16 / 27%);
+  perspective: 1900px;
+}
+.book-pages {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  height: clamp(30rem, calc(100svh - 13.25rem), 54rem);
+  border-radius: 10px 10px 15px 15px;
+  box-shadow: 0 2px 0 #c0ad86, 0 4px 0 #e7d6ad, 0 5px 0 #b6a282, 0 7px 0 #e5d4ae, 0 8px 0 #ac9974;
+}
+.book-pages::after {
+  content: "";
+  position: absolute;
+  z-index: 3;
+  top: 0;
+  bottom: 0;
+  left: calc(50% - 6px);
+  width: 12px;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent, rgb(91 67 34 / 25%) 42%, color-mix(in srgb, var(--passport-ink) 51%, transparent) 50%, rgb(112 78 43 / 23%) 57%, transparent);
+}
+.book-page {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: .65rem;
+  padding: clamp(1rem, 2vh, 1.75rem) clamp(1.15rem, 3.1vw, 3.3rem);
+  background-size: 5px 5px, auto;
+}
+.book-page::before {
+  content: "";
+  position: absolute;
+  inset: .76rem;
+  border: 1px solid rgb(158 129 80 / 32%);
+  border-radius: inherit;
+  pointer-events: none;
+}
+.book-left {
+  border-radius: 12px 45% 36% 14px / 12px 2% 1.5% 14px;
+  background-image: var(--page-texture), linear-gradient(90deg, var(--page-left) 86%, #e5d2ab 100%);
+}
+.book-right {
+  border-radius: 45% 12px 14px 36% / 2% 12px 14px 1.5%;
+  background-image: var(--page-texture), linear-gradient(270deg, var(--page-right) 87%, #e9d9b7 100%);
+  transform-origin: left center;
+  isolation: isolate;
+}
+.page-emblem {
+  position: absolute;
+  z-index: -1;
+  inset-inline-end: clamp(1.15rem, 3.1vw, 3.3rem);
+  inset-block-end: calc(clamp(1rem, 2vh, 1.75rem) + 38px + .65rem);
+  width: clamp(88px, 7.2vw, 120px);
+  height: auto;
+  pointer-events: none;
+  --emblem-light: #fffdf5;
+  --emblem-shadow: #87735a;
+  --emblem-face: color-mix(in srgb, var(--page-right), var(--emblem-light) 28%);
+}
+.page-emblem-contact { flood-color: var(--emblem-shadow); flood-opacity: .20; }
+.page-emblem-shadow { flood-color: var(--emblem-shadow); flood-opacity: .59; }
+.page-emblem-light { flood-color: var(--emblem-light); flood-opacity: .96; }
+.page-emblem-face { flood-color: var(--emblem-face); flood-opacity: .22; }
+[data-desk-theme="night"] .page-emblem {
+  --emblem-light: #fff0ce;
+  --emblem-shadow: #755335;
+}
+@media (max-width: 720px) {
+  .page-emblem {
+    inset-inline-end: 1.05rem;
+    inset-block-end: calc(1.25rem + 38px + .65rem);
+    width: 70px;
+  }
+}
+.book-right .folio-content { animation: paper-settle .36s ease-out both; transform-origin: left center; }
+@keyframes paper-settle {
+  from { opacity: .6; transform: perspective(1000px) translateX(5px) rotateY(-4deg); }
+  to { opacity: 1; transform: none; }
+}
+.folio-top, .folio-bottom {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: .7rem;
+  padding-bottom: .65rem;
+  border-bottom: 1px solid var(--page-line);
+  color: #5f5b45;
+  font: 700 .69rem/1.4 var(--mono);
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  flex: none;
+}
+.folio-top .icon { width: 1.2rem; height: 1.2rem; }
+.folio-bottom {
+  padding: .15rem 0 0;
+  border-top: 1px solid var(--page-line);
+  border-bottom: 0;
+  min-height: 38px;
+}
+.folio-bottom .text-link { font-family: var(--sans); text-transform: none; font-size: .88rem; letter-spacing: 0; }
+.folio-bottom .text-link { min-height: 34px; }
+.folio-number { margin-inline-end: auto; }
+.book-right .folio-number { margin-inline: auto 0; }
+.folio-content {
+  min-width: 0;
+  min-height: 0;
+  flex: 1;
+  overflow: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #a39a78 transparent;
+  padding: .32rem .35rem .35rem;
+  margin: -.32rem -.35rem -.35rem;
+  scroll-padding: .5rem;
+}
+.folio-content:focus-visible { outline-offset: -2px; }
+.spread-rail { min-height: 48px; padding-top: 9px; }
+.spread-controls {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: .55rem;
+  margin-inline: auto;
+  max-width: 32rem;
+  color: #fff6e2;
+  text-align: center;
+  font-size: .88rem;
+}
+.spread-controls a, .spread-unavailable {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: .32rem;
+  min-height: 39px;
+  padding: .2rem .36rem;
+}
+.spread-controls a { color: inherit; font-weight: 750; }
+.spread-controls a:focus-visible { outline-color: var(--bright-gold); }
+.spread-unavailable { color: #d1c8ad; }
+.spread-indicator { font: 700 .73rem/1.3 var(--mono); }
+.collection-heading { margin-bottom: .65rem; }
+.collection-heading h1 { font-size: clamp(2.15rem, 3.15vw, 3.55rem); max-width: none; }
+.collection-heading .intro { margin-top: .38rem; font-size: 1rem; }
+.collection-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem 1rem; margin-top: .5rem; }
+.collection-actions .button { padding-block: .42rem; }
+.collection-count { color: var(--quiet); margin-block: .4rem; }
+.folio-content .folio-stats { margin-block: .55rem .85rem; }
+.folio-content .folio-stats > div { padding-block: .35rem; }
+.folio-illustration { max-width: 15rem; }
+.recent-stamps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.travel-notes summary, .owner-contact summary { min-height: 34px; cursor: pointer; font-weight: 700; }
+.travel-notes p { margin-top: .25rem; }
+.owner-contact { margin-block: .5rem; }
+.book-page .account-form { gap: .72rem; }
+.book-page .folio-section { margin-top: .75rem; }
+.is-turning-forward .book-pages::before, .is-turning-back .book-pages::before {
+  content: "";
+  position: absolute;
+  z-index: 4;
+  inset: 0 0 0 50%;
+  background: var(--page-texture) 0 0 / 5px 5px, linear-gradient(90deg,#c9b58c,#fcf3df 40%);
+  border-radius: inherit;
+  transform-origin: left center;
+  pointer-events: none;
+  animation: spread-forward .46s ease-out both;
+}
+.is-turning-back .book-pages::before { inset: 0 50% 0 0; transform-origin: right center; animation-name: spread-back; }
+@keyframes spread-forward {
+  from { transform: rotateY(-19deg); opacity: .74; box-shadow: -10px 3px 22px rgb(69 43 16 / 28%); }
+  to { transform: rotateY(0); opacity: 0; }
+}
+@keyframes spread-back {
+  from { transform: rotateY(19deg); opacity: .74; box-shadow: 10px 3px 22px rgb(69 43 16 / 28%); }
+  to { transform: rotateY(0); opacity: 0; }
+}
+@media (min-width: 721px) and (max-height: 820px) {
+  .folio-heading h1 { font-size: clamp(2.4rem, 3.6vw, 4.1rem); }
+  .folio-heading { margin-bottom: .65rem; }
+  .folio-illustration { max-width: 10rem; }
+  .memory-list li { padding-block: .3rem; }
+}
+.folio-heading { margin-bottom: 1.2rem; }
+.folio-heading h1 { font-size: clamp(2.9rem, 4.75vw, 5.35rem); max-width: 14ch; }
+.folio-heading h1 br { display: initial; }
+.folio-section { margin-top: 1.1rem; }
+.folio-stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .85rem;
+  margin-block: 1rem 1.3rem;
+}
+.folio-stats > div { padding: .72rem .3rem; border-block: 1px solid var(--page-line); }
+.folio-stats dd { color: var(--green); font: 400 clamp(2.4rem, 4vw, 3.6rem)/1.1 var(--serif); }
+.folio-illustration {
+  position: relative;
+  width: clamp(9rem, 51%, 17rem);
+  margin-block: .5rem;
+  padding: .35rem .8rem;
+  border: 3px double #79816b;
+  transform: rotate(-5deg);
+  background: var(--passport-leather-light);
+  border-radius: 48% 45% 49% 40%;
+}
+.folio-illustration img { width: 100%; height: auto; }
+.folio-illustration.owner-illustration { background: var(--passport-leather-light); border-color: #a2925a; }
+.stamp-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .9rem 1.05rem;
+  align-items: center;
+}
+.recent-stamps { margin: 1.1rem 0; }
+.destination-stamp {
+  --stamp-ink: #315768;
+  --stamp-paper: #e5eeea;
+  --stamp-ring: var(--blue-stamp);
+  --stamp-tilt: -4deg;
+  min-width: 0;
+  min-height: 126px;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: .22rem;
+  padding: .57rem .52rem;
+  text-align: center;
+  text-decoration: none;
+  color: var(--stamp-ink);
+  border: 4px double var(--stamp-ring);
+  background: var(--page-texture) 0 0 / 4px 4px, var(--stamp-paper);
+  transform: rotate(var(--stamp-tilt));
+  transition: transform .18s ease, box-shadow .18s ease;
+}
+.destination-stamp:hover, .destination-stamp:focus-visible { transform: rotate(0) translateY(-2px); box-shadow: 0 7px 11px rgb(73 50 24 / 17%); }
+.destination-stamp strong { font: 400 clamp(1.24rem, 2vw, 1.8rem)/1.06 var(--serif); }
+.destination-stamp .icon { width: 1.4rem; height: 1.4rem; }
+.destination-stamp time, .stamp-caption {
+  color: var(--stamp-ink);
+  font: 750 .65rem/1.3 var(--mono);
+  letter-spacing: .03em;
+  text-transform: uppercase;
+}
+.stamp-circle { border-radius: 50%; width: min(100%, 10.6rem); aspect-ratio: 1; min-height: 122px; justify-self: center; }
+.stamp-oval { --stamp-ink: #67492f; --stamp-paper: #f2e3d4; --stamp-ring: var(--clay-stamp); --stamp-tilt: 4deg; border-radius: 50%; }
+.stamp-rectangle { --stamp-ink: #515c35; --stamp-paper: #e9ebd1; --stamp-ring: #7e8b55; --stamp-tilt: -3deg; border-radius: 8px; }
+.stamp-octagon { --stamp-ink: #5d4667; --stamp-paper: #eee5ee; --stamp-ring: var(--lilac-stamp); --stamp-tilt: 3deg; border-radius: 22% 7% 21% 7% / 21% 8% 20% 8%; }
+.stamp-slots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .6rem;
+  margin: 1.1rem 0;
+}
+.stamp-slots span {
+  display: grid;
+  place-items: center;
+  width: clamp(4rem, 17vw, 6.4rem);
+  height: clamp(4rem, 17vw, 6.4rem);
+  color: #746b50;
+  border: 1px dashed #a19677;
+  border-radius: 49%;
+  background: rgb(255 252 244 / 39%);
+}
+.stamp-slots span:nth-child(2) { border-radius: 10px; transform: rotate(-5deg); }
+.memory-list { list-style: none; padding: 0; margin-top: .45rem; }
+.memory-list li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: .5rem;
+  padding: .6rem 0;
+  border-bottom: 1px solid var(--page-line);
+}
+.memory-list span { display: block; color: var(--quiet); font-size: .88rem; }
+.memory-list time { text-align: right; flex: none; }
+.ticket-book .boarding-pass { background: #fff9eb; border-radius: 9px; }
+.ticket-book .boarding-pass:hover { transform: translateY(-2px); }
+.ticket-book .boarding-pass:target { outline: 3px solid var(--focus); outline-offset: 3px; }
+.ticket-book .pass-band { padding: .5rem .65rem; }
+.ticket-book .pass-band > :first-child { font-size: 1.42rem; }
+.ticket-book .pass-band > :last-child { font-size: .65rem; }
+.ticket-book .pass-layout { grid-template-columns: minmax(0, 1fr) clamp(5.8rem, 26%, 9rem); }
+.ticket-book .pass-body { padding: .75rem .8rem .4rem; }
+.ticket-book .pass-details { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.ticket-book .ticket-stub .travel-stamp { width: 4.8rem; height: 4.8rem; font-size: .5rem; }
+.ticket-book .ticket-stub .travel-stamp strong { font-size: .61rem; }
+.ticket-book .ticket-stub::before, .ticket-book .ticket-stub::after { background: var(--page-right); }
+@media (min-width: 1100px) {
+  .ticket-book .pass-layout { grid-template-columns: minmax(0, 1fr) 5.75rem; }
+  .ticket-book .pass-details { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .52rem; }
+  .ticket-book .pass-details dt { overflow-wrap: anywhere; }
+  .ticket-book .pass-details dd { font-size: .93rem; }
+}
+.deletion-stamp { margin: 1rem 0; }
+.deletion-stamp .travel-stamp { width: 7rem; height: 7rem; }
+.identification-frame {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  padding: .9rem;
+  border: 3px double #a89156;
+  background: #eeead2;
+}
+.identification-frame .initials { margin: 0; border-radius: 6px; width: 4.85rem; height: 5.4rem; }
+.book-page .account-form { max-width: 36rem; }
+.book-page .form-field :is(input:not([type="radio"]), select, textarea) { background: #fffaf0; }
+.guestbook-room .owner-cafes li { grid-template-columns: auto minmax(0, 1fr); border-color: var(--page-line); }
+.guestbook-room .owner-cafes dl { grid-column: 2; }
+.book-page .visitor-ticket { grid-template-columns: auto minmax(0, 1fr); background: #fff7e6; border-left-color: #a77753; }
+.book-page .visitor-ticket .pass-details { grid-column: 2; }
+.error-folio { background: var(--page-texture) 0 0 / 5px 5px, #fcf6e8; border: 1px solid var(--page-line); }
+
+.closed-stage, .application-stage { padding-top: clamp(1.35rem, 3.7vw, 3.1rem); }
+.closed-passport {
+  max-width: 35rem;
+  margin: 0 auto .5rem;
+  perspective: 1600px;
+  filter: drop-shadow(0 18px 21px rgb(69 43 16 / 22%));
+}
+.cover-surface {
+  position: relative;
+  transform-origin: left center;
+  background: var(--cover-texture) 0 0 / 4px 4px, linear-gradient(97deg, var(--passport-leather-edge), var(--passport-cover-highlight) 26%, var(--passport-ink) 100%);
+  color: #fff5dc;
+  border: 1px solid var(--passport-leather-edge);
+  border-radius: 10px 23px 23px 10px;
+  box-shadow: inset 8px 0 12px var(--passport-leather-edge), inset -2px 0 2px var(--passport-leather-rim), 0 4px 0 #98825c, 3px 7px 0 #f0dfaf, 3px 9px 0 #a9936d, 3px 12px 0 #e3cea0, 3px 15px 0 var(--passport-dark);
+  padding: clamp(1.7rem, 5vw, 2.9rem) clamp(1.32rem, 6vw, 3.7rem) clamp(1.8rem, 5.5vw, 2.9rem);
+}
+.cover-surface::before {
+  content: "";
+  position: absolute;
+  inset: .72rem .8rem .72rem 1rem;
+  pointer-events: none;
+  border: 3px double #a8925c;
+  border-radius: 6px 16px 16px 6px;
+  opacity: .85;
+}
+.closed-heading { position: relative; text-align: center; color: var(--lettering); }
+.closed-wordmark { font: 400 clamp(1.65rem, 4vw, 2.65rem)/1 var(--serif); }
+.closed-heading .cover-brand-mark { width: clamp(8.8rem, 23vw, 13.8rem); margin: .28rem auto 0; }
+.cover-brand-mark {
+  display: block;
+  height: auto;
+  aspect-ratio: 300 / 230;
+  color: #d5b878;
+  filter: drop-shadow(.4px -.5px .3px rgb(255 231 171 / 56%))
+    drop-shadow(-.65px .85px .45px rgb(14 25 19 / 72%));
+}
+.book-room-header .header-brand-mark { color: #e8d3a0; }
+.paper-brand-mark { color: var(--green); }
+.heritage-symbols { position: absolute; overflow: hidden; pointer-events: none; }
+.closed-heading h1 {
+  color: var(--lettering);
+  font-size: clamp(3.15rem, 8vw, 5.7rem);
+  letter-spacing: .055em;
+  text-transform: uppercase;
+  text-shadow: 0 1px #0b1d14, 0 -1px #f3dca2;
+}
+.closed-heading p { margin: .72rem 0 1.25rem; color: #fff5dc; font-size: .94rem; }
+.cover-form { gap: .85rem; }
+.cover-form .form-field :is(input:not([type="radio"]), select, textarea) {
+  color: #fff8e6;
+  background: var(--passport-ink);
+  border-color: #b3a478;
+}
+.cover-form .form-field label { color: #fff5dc; }
+.cover-form .password-toggle {
+  background: var(--passport-leather-edge);
+  border-color: #b3a478;
+  color: #fff5dc;
+}
+.cover-form .form-alert { border-color: #df9e82; }
+.cover-form .field-errors { color: #ffd2bf; }
+.cover-surface :focus-visible { outline-color: #f3da9e; }
+.cover-switch { text-align: center; margin-top: 1.05rem; color: #fff5dc; font-size: .93rem; }
+.cover-switch a { color: #fff5dd; font-weight: 750; }
+.passport-application {
+  max-width: 46rem;
+  margin: 0 auto;
+  position: relative;
+  padding: clamp(1.5rem, 5vw, 3.4rem);
+  border: 1px solid #b7a37a;
+  border-radius: 4px;
+  background: var(--page-texture) 0 0 / 5px 5px, var(--porcelain);
+  box-shadow: 4px 5px 0 #ecdfbf, 5px 6px 0 #b7a37a, 0 14px 27px rgb(80 60 36 / 16%);
+}
+.passport-application::before { position: absolute; inset: .55rem; border: 1px solid #cdbc98; content: ""; pointer-events: none; }
+.application-letterhead { display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--page-line); padding-bottom: .7rem; margin-bottom: 1.2rem; }
+.application-seal { color: #efdbab; background: var(--passport-ink); border-radius: 50%; display: grid; place-items: center; width: 2.75rem; height: 2.75rem; transform: rotate(-13deg); }
+.application-form { margin-top: 1.2rem; }
+.application-form > .button { justify-self: start; }
+
+.turn-cover {
+  position: absolute;
+  z-index: 5;
+  visibility: hidden;
+  top: .56rem;
+  bottom: calc(.56rem + 48px);
+  left: 50%;
+  width: calc(50% - .56rem);
+  transform-origin: left center;
+  transform-style: preserve-3d;
+  pointer-events: none;
+}
+.is-opening .turn-cover { animation: cover-open .78s cubic-bezier(.38,.12,.24,1) both; }
+.turn-cover-front, .turn-cover-back {
+  position: absolute;
+  inset: 0;
+  border-radius: 4px 15px 15px 4px;
+  backface-visibility: hidden;
+}
+.is-opening :is(.turn-cover-front, .turn-cover-back) { animation: cover-fade .78s linear both; }
+.turn-cover-front {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 1rem;
+  padding: 1.2rem;
+  background: var(--cover-texture) 0 0 / 5px 5px, var(--passport-leather-light);
+  box-shadow: inset 0 0 0 14px var(--passport-leather-light), inset 0 0 0 15px #a99561, 0 8px 24px rgb(23 37 24 / 33%);
+  color: var(--lettering);
+  font: 400 clamp(1.4rem, 4vw, 3rem)/1 var(--serif);
+  text-align: center;
+}
+.turn-cover-front .cover-brand-mark { width: min(65%, 14rem); }
+.turn-cover-front strong { text-transform: uppercase; font-weight: 400; }
+.turn-cover-back { background: var(--passport-dark); transform: rotateY(180deg); box-shadow: inset 0 0 0 3px var(--passport-leather-rim); }
+@keyframes cover-open {
+  0% { visibility: visible; transform: rotateY(0deg); }
+  74% { transform: rotateY(-152deg); }
+  100% { visibility: hidden; transform: rotateY(-178deg); }
+}
+@keyframes cover-fade {
+  0%, 72% { opacity: 1; }
+  100% { opacity: 0; }
+}
+.is-closing .cover-surface { animation: cover-close .58s cubic-bezier(.22,.65,.27,1) both; }
+@keyframes cover-close {
+  from { transform: rotateY(-34deg) translateX(-.25rem); opacity: .72; }
+  to { transform: none; opacity: 1; }
+}
+@media (max-width: 930px) {
+  .passport-room .site-main { padding-inline: .85rem; }
+  .book-page { padding-inline: 1.65rem; }
+  .ticket-book .pass-layout { grid-template-columns: minmax(0, 1fr); }
+  .ticket-book .ticket-stub { flex-direction: row; border: 0; border-top: 1px dashed #b7a78e; padding: .55rem; }
+  .ticket-book .ticket-stub::before, .ticket-book .ticket-stub::after { top: 0; bottom: auto; transform: translate(-50%,-50%); }
+  .ticket-book .ticket-stub::after { left: 100%; }
+}
+@media (max-width: 720px) {
+  .book-room-header { padding-inline: 1rem; }
+  .holder-caption { font-size: .81rem; }
+  .bookmark-nav { padding-inline: .3rem; gap: .3rem; }
+  .bookmark-nav form { margin-left: 0; }
+  .bookmark { font-size: .81rem; padding-inline: .54rem; border-bottom-width: 1px; border-radius: 6px 6px 0 0; }
+  .bookmark[aria-current] { padding-block: .48rem; }
+  .book-pages { display: block; height: auto; }
+  .book-pages::after { display: none; }
+  .book-page { padding: 1.25rem 1.05rem; border-radius: 7px; }
+  .folio-content { overflow: visible; }
+  .recent-stamps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .spread-controls a, .spread-unavailable { min-height: 44px; }
+  .book-page::before { inset: .48rem; }
+  .book-left { background-image: var(--page-texture), linear-gradient(90deg, #e9dbbd, var(--page-left) 13%); }
+  .book-right { border-top: 3px double #b4a17b; background-image: var(--page-texture), linear-gradient(90deg, #e9dbbd, var(--page-right) 13%); }
+  .folio-top, .folio-bottom { font-size: .62rem; }
+  .turn-cover { left: .56rem; width: calc(100% - 1.12rem); bottom: auto; height: min(580px, 75vh); }
+  .folio-heading h1 { font-size: clamp(2.7rem, 9vw, 4.25rem); }
+}
+@media (max-width: 370px) {
+  .bookmark { gap: .28rem; font-size: .77rem; }
+  .stamp-grid { gap: .55rem; }
+  .destination-stamp strong { font-size: 1.18rem; }
+  .identification-frame { align-items: start; flex-direction: column; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .is-opening .turn-cover, .is-opening :is(.turn-cover-front, .turn-cover-back),
+  .is-closing .cover-surface, .book-right .folio-content,
+  .is-turning-forward .book-pages::before, .is-turning-back .book-pages::before { animation: none; }
+}
+
+/* The cells reserve touch clearance. The impressions themselves vary by slot. */
+.stamp-book .collection-heading { margin-bottom: .45rem; }
+.stamp-book .stamp-grid {
+  grid-auto-rows: clamp(4.95rem, 9.7vh, 5.85rem);
+  column-gap: .75rem;
+  row-gap: .65rem;
+  padding: .25rem .3rem .4rem;
+}
+.stamp-book .destination-stamp {
+  --stamp-width: 92%;
+  --stamp-rise: 0px;
+  --stamp-angle: -3deg;
+  --stamp-size: 88%;
+  width: min(var(--stamp-width), 13.7rem);
+  height: var(--stamp-size);
+  min-height: 0;
+  justify-self: center;
+  align-self: center;
+  gap: .03rem;
+  padding: .2rem .5rem;
+  transform: translateY(var(--stamp-rise)) rotate(var(--stamp-angle));
+}
+.stamp-book .destination-stamp:nth-child(4n + 2) {
+  --stamp-width: 85%;
+  --stamp-rise: 4px;
+  --stamp-angle: 3deg;
+  --stamp-size: 95%;
+  justify-self: start;
+}
+.stamp-book .destination-stamp:nth-child(4n + 3) {
+  --stamp-width: 83%;
+  --stamp-rise: -2px;
+  --stamp-angle: 2deg;
+  --stamp-size: 93%;
+  justify-self: end;
+}
+.stamp-book .destination-stamp:nth-child(4n) {
+  --stamp-width: 94%;
+  --stamp-rise: 1px;
+  --stamp-angle: -2deg;
+}
+.stamp-book .destination-stamp:nth-child(n + 5) { --stamp-rise: -1px; }
+.stamp-book .stamp-circle { width: min(100%, 7.95rem); aspect-ratio: auto; }
+.stamp-book .destination-stamp:hover,
+.stamp-book .destination-stamp:focus-visible {
+  transform: translateY(var(--stamp-rise)) rotate(0);
+}
+.stamp-book .destination-stamp strong { font-size: clamp(1rem, 1.42vw, 1.38rem); }
+.stamp-book .destination-stamp .icon { width: .82rem; height: .82rem; }
+
+.owner-ledger-book .ledger-summary,
+.owner-visitors-book .ledger-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .35rem clamp(.85rem, 2.2vw, 1.75rem);
+  border-block: 1px solid var(--page-line);
+  margin-block: .4rem .65rem;
+  padding-block: .38rem;
+}
+.ledger-summary dt { font-size: .69rem; letter-spacing: .075em; }
+.ledger-summary dd { color: var(--green); font: 400 1.52rem/1 var(--serif); }
+.owner-ledger-book .owner-contact { margin-block: .2rem .45rem; }
+.owner-ledger-book .owner-contact summary { min-height: 27px; }
+.owner-ledger-book .performance-scope { max-width: 35ch; font-size: .9rem; }
+.owner-ledger-book .performance-summary {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 1.1rem;
+  padding-block: 0;
+}
+.owner-ledger-book .performance-summary > div { padding-block: .65rem; }
+.owner-ledger-book .performance-summary > div:nth-child(n + 3) {
+  border-top: 1px solid var(--page-line);
+}
+.owner-ledger-book .owner-cafes { margin-top: .5rem; gap: 0; }
+.owner-ledger-book .owner-cafes li { display: block; padding: .42rem 0; }
+.owner-ledger-book .owner-cafes .ticket-icon { width: 1.95rem; height: 1.95rem; }
+.owner-ledger-book .cafe-entry summary {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: start;
+  list-style: none;
+  gap: .55rem;
+  cursor: pointer;
+}
+.owner-ledger-book .cafe-entry summary::-webkit-details-marker { display: none; }
+.owner-ledger-book .cafe-entry-heading { display: grid; overflow-wrap: anywhere; }
+.owner-ledger-book .cafe-entry-heading strong {
+  font: 400 clamp(1.3rem, 1.65vw, 1.85rem)/1.12 var(--serif);
+}
+.owner-ledger-book .cafe-entry-stats { color: var(--green); font-size: .8rem; }
+.owner-ledger-book .cafe-entry-marker {
+  width: .48rem;
+  height: .48rem;
+  margin: .5rem .2rem 0;
+  border: solid currentColor;
+  border-width: 0 1px 1px 0;
+  transform: rotate(45deg);
+}
+.owner-ledger-book .cafe-entry[open] .cafe-entry-marker { transform: rotate(225deg); }
+.owner-ledger-book .cafe-entry-details {
+  border-top: 1px solid var(--page-line);
+  margin: .5rem 0 0 2.5rem;
+  padding-top: .45rem;
+  overflow-wrap: anywhere;
+}
+.owner-ledger-book .cafe-entry-details dl { display: flex; flex-wrap: wrap; gap: .4rem 1rem; }
+.owner-ledger-book .cafe-insights { margin-top: .55rem; font-size: .88rem; }
+.owner-ledger-book .cafe-insights section { border-top: 1px solid var(--page-line); margin-top: .55rem; padding-top: .45rem; }
+.owner-ledger-book .cafe-insights h3 { font: 400 1.2rem/1.2 var(--serif); }
+.owner-ledger-book .insight-bars { list-style: none; margin: .25rem 0; padding: 0; }
+.owner-ledger-book .insight-bars .insight-bar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: .12rem .6rem;
+  padding: .18rem 0;
+  border: 0;
+}
+.owner-ledger-book .insight-bar-track {
+  grid-column: 1 / -1;
+  height: .24rem;
+  background: var(--page-line);
+}
+.owner-ledger-book .insight-bar-track span { display: block; height: 100%; background: var(--green); opacity: .72; }
+.owner-ledger-book .insight-more summary { display: list-item; list-style: revert; }
+.owner-ledger-book .cafe-insights figure { margin: .4rem 0; }
+.owner-ledger-book .cafe-insights figcaption { font-weight: 650; }
+.owner-ledger-book .cafe-insights blockquote { margin: .12rem 0 .45rem; }
+
+.settings-book .settings-categories { display: grid; margin-top: 1rem; }
+.settings-book .settings-categories a {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: .6rem;
+  padding: .65rem .55rem;
+  border-block-end: 1px solid var(--page-line);
+}
+.settings-book .settings-categories a[aria-current] {
+  border-inline-start: 2px solid var(--passport-ink);
+  color: var(--passport-ink);
+  font-weight: 750;
+}
+.settings-book .settings-identity { margin-block: .55rem; overflow-wrap: anywhere; }
+.settings-book .settings-password {
+  border-top: 1px solid var(--page-line);
+  margin-top: .65rem;
+  padding-top: .55rem;
+}
+.settings-book .settings-password summary { cursor: pointer; min-height: 30px; font-weight: 700; }
+.settings-book .settings-password .account-form { margin-block: .4rem .65rem; }
+.settings-book .settings-lighting {
+  border: 0;
+  margin: .65rem 0;
+  padding: 0;
+}
+.settings-book .settings-passport-colors {
+  min-inline-size: 0;
+  border: 0;
+  margin: .5rem 0 .65rem;
+  padding: 0;
+}
+.settings-book .settings-passport-colors legend { font-weight: 750; margin-bottom: .25rem; }
+.settings-book .passport-color-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .4rem; }
+.settings-book .passport-color-grid label {
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 1fr);
+  align-items: center;
+  gap: .32rem;
+  min-height: 56px;
+  padding: .28rem .36rem;
+  border: 1px solid var(--page-line);
+  border-radius: 4px;
+  color: var(--ink);
+  font-size: .83rem;
+  line-height: 1.2;
+  cursor: pointer;
+}
+.settings-book .passport-color-grid label:has(:checked) {
+  border-color: var(--passport-ink);
+  box-shadow: inset 0 0 0 1px var(--passport-ink);
+  font-weight: 750;
+}
+.settings-book .passport-color-grid label:focus-within { outline: 2px solid var(--passport-ink); outline-offset: 2px; }
+.settings-book .passport-color-grid small { display: block; }
+.settings-book .passport-color-preview {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2.65rem;
+  color: #f1dba3;
+  border: 1px solid var(--passport-dark);
+  border-radius: 2px 4px 4px 2px;
+  background: var(--cover-texture) 0 0 / 4px 4px, linear-gradient(90deg, var(--passport-dark), var(--passport-primary));
+  box-shadow: inset 2px 0 0 rgb(20 16 14 / 30%), 1px 2px 0 #d3bc8f;
+}
+.settings-book .appearance-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 0 .65rem; }
+.settings-book .appearance-actions button { border: 0; background: transparent; text-decoration: underline; padding: 0; }
+.settings-book .appearance-actions p { font-size: .83rem; }
+.settings-book .settings-lighting legend { font-weight: 750; }
+.settings-book .settings-lighting label {
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 1fr);
+  align-items: center;
+  gap: .55rem;
+  min-height: 44px;
+  border-bottom: 1px solid var(--page-line);
+  cursor: pointer;
+}
+.settings-book :is(input[type="radio"], input[type="checkbox"]) { accent-color: var(--passport-ink); }
+.settings-book .settings-swatch { width: 2.3rem; height: 1.35rem; border: 1px solid #8d7657; border-radius: 3px; }
+.settings-book .daylight { background: linear-gradient(135deg, #966649, #edca91); }
+.settings-book .lamplight { background: linear-gradient(135deg, #453126, #ae7440); }
+.settings-book .system { background: linear-gradient(125deg, #edca91 50%, #62452f 51%); }
+.settings-book .settings-motion { margin-block: .9rem .55rem; }
+.settings-book .settings-motion label { font-weight: 700; }
+.settings-book .settings-about { max-width: 42ch; margin-top: .65rem; }
+.settings-book .settings-about h3 { margin-top: .3rem; font: 400 2.45rem/1 var(--serif); }
+.settings-book .settings-tagline { font-style: italic; margin-block: .25rem .65rem; }
+
+.owner-visitors-book .visitor-list { gap: .5rem; margin-top: .48rem; }
+.owner-visitors-book .visitor-ticket {
+  grid-template-columns: 1.75rem minmax(0, 1fr);
+  gap: .28rem .55rem;
+  padding: .5rem .68rem;
+}
+.owner-visitors-book .visitor-ticket .ticket-icon { width: 1.75rem; height: 1.75rem; }
+.owner-visitors-book .visitor-ticket .eyebrow { margin: 0; font-size: .68rem; }
+.owner-visitors-book .visitor-ticket h3 { font-size: clamp(1.42rem, 1.8vw, 1.95rem); }
+.owner-visitors-book .visitor-ticket .pass-details { gap: .3rem .55rem; }
+.owner-visitors-book .visitor-ticket .pass-details dt { font-size: .68rem; }
+.owner-visitors-book .visitor-ticket .pass-details dd { margin-top: 0; font-size: .91rem; }
+.owner-visitors-book .visitor-ticket .rating { padding-block: .04rem; }
+.owner-visitors-book .visitor-notes { grid-column: 2; }
+.owner-visitors-book .visitor-notes p { margin-top: 0; font-size: .92rem; }
+.owner-visitors-book :is(.visitor-details, .travel-notes) summary {
+  min-height: 24px;
+  color: var(--green);
+  font-size: .88rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.owner-visitors-book .visitor-details dl { margin-block: .28rem; }
+@media (min-width: 721px) and (max-height: 820px) {
+  :is(.stamp-book, .owner-ledger-book, .owner-visitors-book) .collection-heading {
+    margin-bottom: .45rem;
+  }
+  :is(.stamp-book, .owner-ledger-book, .owner-visitors-book) .collection-heading h1 {
+    max-width: none;
+    font-size: clamp(2.2rem, 3vw, 3.15rem);
+  }
+  .stamp-book .stamp-grid { grid-auto-rows: 4.4rem; row-gap: .46rem; }
+  .owner-ledger-book .owner-cafes li { padding-block: .32rem; }
+  .owner-visitors-book .visitor-list { gap: .38rem; }
+  .owner-visitors-book .visitor-ticket { padding-block: .36rem; gap: .18rem .55rem; }
+  .owner-visitors-book .visitor-ticket .pass-details > div {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 0 .3rem;
+  }
+}
+@media (max-width: 480px) {
+  .stamp-book .stamp-grid { gap: .65rem .55rem; padding-inline: 0; }
+  .stamp-book .destination-stamp { width: 95%; padding-inline: .26rem; }
+  .stamp-book .stamp-circle { width: min(95%, 7.5rem); }
+}
+:root,
+[data-passport-preview="matcha"] { --passport-primary: #1c493b; --passport-dark: #123226; }
+:root[data-passport-personalized][data-passport-color="ube"],
+[data-passport-preview="ube"] { --passport-primary: #59456d; --passport-dark: #392b49; }
+:root[data-passport-personalized][data-passport-color="sakura"],
+[data-passport-preview="sakura"] { --passport-primary: #b47b87; --passport-dark: #8f5965; }
+:root[data-passport-personalized][data-passport-color="hojicha"],
+[data-passport-preview="hojicha"] { --passport-primary: #79533e; --passport-dark: #503426; }
+:root {
+  --passport-ink: color-mix(in srgb, var(--passport-dark), #1b1716 34%);
+  --passport-leather-light: color-mix(in srgb, var(--passport-primary), var(--passport-ink) 32%);
+  --passport-cover-highlight: color-mix(in srgb, var(--passport-primary), var(--passport-ink) 47%);
+  --passport-leather-edge: color-mix(in srgb, var(--passport-dark), #15110f 26%);
+  --passport-leather-rim: color-mix(in srgb, var(--passport-primary), #b9a276 40%);
+}

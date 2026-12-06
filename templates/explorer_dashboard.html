@@ -1,16 +1,18 @@
-{% extends "base.html" %}
-{% block content %}
-<div class="page-heading explorer-heading">
-  <div><p class="eyebrow">Explorer / Your personal journal</p><h1>Welcome, {{ user.first_name|default:user.username }}.</h1><p class="intro">A little space for your next matcha discovery.</p></div>
-  <a class="text-link" href="{% url 'profile' %}">Your profile <span aria-hidden="true">↗</span></a>
-</div>
-<nav class="section-nav" aria-label="Explorer sections"><a href="#explore">Café discovery <span aria-hidden="true">↓</span></a><a href="#passport">Matcha passport <span aria-hidden="true">↓</span></a></nav>
-<section class="discovery-section" id="explore" aria-labelledby="discovery-title">
-  <div class="section-heading"><p class="eyebrow">01 / Discover</p><h2 id="discovery-title">Your matcha trail</h2><p>Find the cafés worth taking a detour for.</p></div>
-  <div class="discovery-empty"><span class="empty-rule" aria-hidden="true"></span><p class="empty-title">The next stop is still brewing.</p><p>Café discovery and saved places are coming soon. There are no cafés to browse here yet.</p></div>
-</section>
-<section class="passport-section" id="passport" aria-labelledby="passport-title">
-  <div class="passport-cover" aria-hidden="true"><span>MATCHATRAIL</span><span class="passport-word">Matcha<br>passport</span><span>A COLLECTION OF MOMENTS</span></div>
-  <div class="passport-copy"><p class="eyebrow">02 / Collect</p><h2 id="passport-title">A passport for<br> your matcha memories.</h2><p>{% if total %}You've logged {{ total }} check-in{{ total|pluralize }} across {{ cafes }} café{{ cafes|pluralize }}.{% else %}Your passport is empty. Log your first café visit to start collecting.{% endif %}</p>{% if recent %}<ul class="recent-list">{% for c in recent %}<li><strong>{{ c.cafe.name }}</strong> · {{ c.drink_name }} · {{ c.rating }}/5</li>{% endfor %}</ul>{% endif %}<p><a class="button" href="{% url 'checkin_create' %}">New check-in <span aria-hidden="true">+</span></a> <a class="text-link" href="{% url 'checkin_list' %}">View all check-ins <span aria-hidden="true">→</span></a></p></div>
-</section>
+{% extends "passport_base.html" %}
+{% load static %}
+{% block title %}Journey Overview{% endblock %}
+{% block left_page %}
+<header class="folio-heading"><p class="eyebrow">Explorer overview</p><h1>Welcome,<br>{{ user.first_name|default:user.username }}.</h1><p class="intro">Every cup takes you somewhere new.</p></header>
+<div class="folio-illustration" aria-hidden="true"><img src="{% static 'matcha-engraving.svg' %}" alt="" width="300" height="230"><div></div></div>
+<dl class="folio-stats"><div><dt>Journeys recorded</dt><dd>{{ total }}</dd></div><div><dt>Destinations visited</dt><dd>{{ cafes }}</dd></div></dl>
+<a class="button" href="{% url 'checkin_create' %}">{% include "includes/icon.html" with icon="plus" %} Record a journey</a>
 {% endblock %}
+{% block right_page %}
+<section aria-labelledby="stamp-heading"><p class="eyebrow">Your matcha trail</p><h2 id="stamp-heading">Recent stamps</h2>
+{% if recent %}<div class="stamp-grid recent-stamps">{% for c in recent %}{% include "includes/destination_stamp.html" with visit=c %}{% endfor %}</div>
+{% else %}{% include "includes/stamp_slots.html" %}<p>Your passport awaits its first stamp.</p>{% endif %}
+</section>
+{% if recent %}<section class="folio-section" aria-labelledby="memory-heading"><h2 id="memory-heading">Matcha memories</h2>
+<ul class="memory-list">{% for c in recent %}<li><div><a href="{% url 'checkin_list' %}?ticket={{ c.pk }}#ticket-{{ c.pk }}">{{ c.drink_name }}</a><span>{{ c.cafe.name }}</span></div><time datetime="{{ c.visited_on|date:'Y-m-d' }}">{{ c.visited_on|date:"d M Y" }}</time></li>{% endfor %}</ul></section>{% endif %}
+{% endblock %}
+{% block right_footer %}<a class="text-link" href="{% url 'checkin_list' %}?view=stamps">Next · Stamps {% include "includes/icon.html" with icon="arrow" %}</a>{% endblock %}

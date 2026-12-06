@@ -1,0 +1,9 @@
+<nav class="spread-controls" aria-label="Passport spreads">
+  {% if page_obj.has_previous %}
+    <a href="?{% if stamp_view %}view=stamps&amp;{% endif %}{% if selected_cafe %}cafe={{ selected_cafe.pk }}&amp;{% endif %}page={{ page_obj.previous_page_number }}" data-spread-turn="previous"><span aria-hidden="true">←</span> Previous page</a>
+  {% else %}<span class="spread-unavailable" aria-disabled="true"><span aria-hidden="true">←</span> Previous page</span>{% endif %}
+  <span class="spread-indicator">Spread {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+  {% if page_obj.has_next %}
+    <a href="?{% if stamp_view %}view=stamps&amp;{% endif %}{% if selected_cafe %}cafe={{ selected_cafe.pk }}&amp;{% endif %}page={{ page_obj.next_page_number }}" data-spread-turn="next">Next page <span aria-hidden="true">→</span></a>
+  {% else %}<span class="spread-unavailable" aria-disabled="true">Next page <span aria-hidden="true">→</span></span>{% endif %}
+</nav>

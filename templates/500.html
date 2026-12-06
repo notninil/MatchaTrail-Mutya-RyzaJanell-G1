@@ -2,19 +2,23 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Something went wrong · MatchaTrail</title>
-  <link rel="stylesheet" href="{% static 'account.css' %}">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Server error · MatchaTrail</title>
+{% include "includes/heritage_favicon.html" %}
+<link rel="stylesheet" href="{% static 'account.css' %}">
+<link rel="stylesheet" href="{% static 'passport.css' %}?v=leather-2">
+{% include "includes/desk_head.html" %}
 </head>
-<body>
-  <main class="site-main">
-    <section class="access-denied" aria-labelledby="error-title">
-      <p class="eyebrow">500 / Server error</p>
-      <h1 id="error-title">Something went wrong.</h1>
-      <p class="intro">We couldn't complete your request. Please try again later.</p>
-      <a class="button" href="{% url 'dashboard' %}">Return to MatchaTrail</a>
-    </section>
-  </main>
+<body class="passport-public">
+{% include "includes/heritage_symbols.html" %}
+{% include "includes/desk_environment.html" %}
+<div class="public-desk-toolbar">{% include "includes/desk_controls.html" %}</div>
+<main class="site-main">
+  <section class="error-ticket error-folio" aria-labelledby="error-title">
+    <div><p class="eyebrow">500 · Server error</p><h1 id="error-title">Something spilled along the way.</h1><p class="intro">Something went wrong. Please try again later.</p><a class="button" href="/">Return to MatchaTrail</a></div>
+    {% include "includes/passport.html" %}
+  </section>
+</main>
 </body>
 </html>

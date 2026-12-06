@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 236 214">
+<defs>
+<pattern id="gingham" width="22" height="22" patternUnits="userSpaceOnUse"><rect width="22" height="22" fill="#e9d5bd"/><path d="M1 0h9v22H1zM0 1h22v9H0z" fill="#96706a" opacity=".4"/><path d="M0 3h22m-22 3h22m-22 10h22M3 0v22m3-22v22m10-22v22" stroke="#fae8ca" stroke-width=".42" opacity=".87"/><path d="M1 18h11m6-5v10" stroke="#83685d" stroke-width=".33" opacity=".48"/></pattern>
+<radialGradient id="plate" cx=".76" cy=".25" r=".83"><stop stop-color="#fff7df"/><stop offset=".65" stop-color="#e8ddc3"/><stop offset=".89" stop-color="#aab4a0"/><stop offset="1" stop-color="#e5ddbf"/></radialGradient>
+<linearGradient id="linen-fold" x1="1" y1=".14" x2="0" y2="1"><stop stop-color="#fbebce" stop-opacity=".87"/><stop offset=".32" stop-color="#c9a78d" stop-opacity=".7"/><stop offset="1" stop-color="#765a50" stop-opacity=".8"/></linearGradient>
+<linearGradient id="cake" x1=".8" y1=".05" x2=".12" y2="1"><stop stop-color="#b3b66a"/><stop offset=".5" stop-color="#859950"/><stop offset="1" stop-color="#627540"/></linearGradient>
+<radialGradient id="castella-crust" cx=".8" cy=".16" r=".86"><stop stop-color="#c38d54"/><stop offset=".6" stop-color="#987144"/><stop offset="1" stop-color="#664238"/></radialGradient>
+<pattern id="cake-crumb" width="13" height="11" patternUnits="userSpaceOnUse"><path d="m1 3 1.3-.3.4 1.3-1.4.5Zm7 3 1 .3-.1 1.2h-1Zm2-5 .8-.1.5.7-.8.4Z" fill="#52633a" opacity=".55"/><path d="m4 4 .7-.6.75.65-.6.7Zm6 5 .4.5-.8.4Z" fill="#dae093" opacity=".65"/><circle cx="1" cy="9.6" r=".6" fill="#d2ce85"/></pattern>
+<pattern id="plate-marks" width="13" height="12" patternUnits="userSpaceOnUse"><circle cx="2" cy="3" r=".6" fill="#799481"/><circle cx="9.5" cy="8" r=".37" fill="#a58061"/><path d="m4 9 .45.5" stroke="#927444" stroke-width=".36"/></pattern>
+<path id="castella-face" d="M76 82q2-6 9-8l51 2q12 1 13 9l-2 33q-1 5-8 6l-54-2q-10 0-11-8Z"/>
+<clipPath id="castella-clip"><use href="#castella-face"/></clipPath>
+</defs>
+<g transform="rotate(-12 119 111)"><path d="M29 25h181l12 145-29 22H29Z" fill="#392619" opacity=".31" transform="translate(-5 6)"/><path d="M27 20q96-2 174 0l14 147-25 23q-92-3-163 0Z" fill="url(#gingham)" stroke="#ad8a75"/>
+<path d="M190 152q14 4 24 14l-23 23-12-4q9-16 11-33Z" fill="url(#linen-fold)"/><path d="M33 173q73-11 146 5m-149 4q83-6 156 1m5-155q3 74 15 127" fill="none" stroke="#836449" opacity=".4"/><path d="M30 177q64-6 145 2m-46-154q36-3 67-.5m-2 134 17 9" fill="none" stroke="#f5e4cc" stroke-dasharray="1.4 2.1"/></g>
+<ellipse cx="113" cy="109" rx="75" ry="75" fill="#443326" opacity=".3"/>
+<path d="M43 104c-.6-41 33-74 73-74 43-1 75 32 76 72 1 42-34 75-77 75-41-1-72-32-72-73Z" fill="url(#plate)" stroke="#aab3a2"/>
+<circle cx="117" cy="103" r="67" fill="url(#plate-marks)" opacity=".53"/>
+<circle cx="117" cy="103" r="67" fill="none" stroke="#fff1d2" stroke-width="1.7"/>
+<circle cx="117" cy="103" r="58" fill="none" stroke="#a7aa96"/>
+<path d="M133 35c25 5 41 19 50 35m2 6 2 10m-35 81 11-7" stroke="#fff5db" stroke-width="2" stroke-linecap="round" fill="none"/>
+<g transform="rotate(22 112 105)">
+<use href="#castella-face" transform="translate(-5 6)" fill="#4c3926" opacity=".35"/>
+<use href="#castella-face" fill="url(#cake)" stroke="#746043" stroke-width="1.1"/>
+<g clip-path="url(#castella-clip)">
+<path d="M73 104q27 4 77 .5l-1 6q-32 3-76-.4Z" fill="#b4b776" opacity=".54"/>
+<path d="M74 116q32 4 76 0v12H74Z" fill="url(#castella-crust)"/>
+<path d="M74 77q25-6 76 1l-1 10q-37-3-76-1Z" fill="url(#castella-crust)"/>
+<rect x="72" y="76" width="80" height="50" fill="url(#cake-crumb)" opacity=".91"/>
+</g>
+<path d="M111 76q13 .2 24 .7 8 1 10 4m-.8 7-.3 10" stroke="#dbb983" stroke-width="1.3" fill="none" stroke-linecap="round" opacity=".8"/>
+<g fill="#e6d4a2"><ellipse cx="95" cy="87" rx="1.3" ry=".6" transform="rotate(-28 95 87)"/><ellipse cx="127" cy="91" rx="1.4" ry=".64" transform="rotate(28 127 91)"/><ellipse cx="120" cy="84" rx="1.1" ry=".55"/></g>
+</g><g fill="#927445"><path d="m155 125 4 2-2 3-3-1Zm-76 12 3-1 2 2-2 2Z"/><circle cx="148" cy="139" r="1.3"/><circle cx="89" cy="142" r="1.5"/><circle cx="140" cy="136" r=".68"/><circle cx="153" cy="141" r=".78"/><circle cx="146" cy="145" r=".57"/></g>
+</svg>

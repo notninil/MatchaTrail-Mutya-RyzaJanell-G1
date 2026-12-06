@@ -3,8 +3,14 @@
 {% endif %}
 {% for field in form %}
 <div class="form-field{% if field.errors %} has-errors{% endif %}">
-  {{ field.label_tag }}
-  {{ field }}
+  {% if field.name == "rating" %}
+    <fieldset class="rating-field"{% if field.errors %} aria-describedby="{{ field.auto_id }}_error"{% endif %}><legend>{{ field.label }}</legend>{{ field }}</fieldset>
+  {% else %}
+    {{ field.label_tag }}
+    {% if field.field.widget.input_type == "password" %}
+      <div class="password-field">{{ field }}<button type="button" class="password-toggle" aria-controls="{{ field.id_for_label }}" aria-label="Show {{ field.label|lower }}" aria-pressed="false" hidden>{% include "includes/icon.html" with icon="eye" %}<span>Show</span></button></div>
+    {% else %}{{ field }}{% endif %}
+  {% endif %}
   {% if field.errors %}<div class="field-errors" role="alert">{{ field.errors }}</div>{% endif %}
   {% if field.help_text %}<div id="{{ field.auto_id }}_helptext" class="field-help">{{ field.help_text|safe }}</div>{% endif %}
 </div>

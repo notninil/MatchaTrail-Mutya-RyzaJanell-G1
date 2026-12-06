@@ -21,6 +21,87 @@ class AccountTests(TestCase):
             "password1": self.password, "password2": self.password,
         }
 
+    def test_settings_navigation_for_both_roles(self):
+        url = reverse("account_settings")
+        self.assertRedirects(self.client.get(url), f"{reverse('login')}?next={url}")
+        for user in (self.explorer, self.owner):
+            with self.subTest(role=user.role):
+                self.client.force_login(user)
+                account = self.client.get(url)
+                self.assertContains(account, user.username)
+                self.assertContains(account, user.email)
+                self.assertContains(account, user.get_role_display())
+                self.assertContains(account, f"{user.date_joined.day} {user.date_joined:%B %Y}")
+                self.assertContains(account, f'href="{reverse("profile")}"')
+                self.assertContains(account, 'name="old_password"')
+                appearance = reverse("settings_category", args=["appearance"])
+                self.assertContains(self.client.get(appearance), "System preference")
+                self.assertEqual(self.client.post(appearance).status_code, 405)
+                about = self.client.get(reverse("settings_category", args=["about"]))
+                self.assertContains(about, "Project Development 4")
+                self.assertContains(about, "https://github.com/notninil/MatchaTrail-Mutya-RyzaJanell-G1")
+                self.assertEqual(self.client.get(reverse("settings_category", args=["unknown"])).status_code, 404)
+
+    def test_password_change_preserves_current_session_and_invalidates_other_sessions(self):
+        url = reverse("settings_category", args=["account"])
+        new_password = "Mossy-Tea-Path-796-Season"
+        for user in (self.explorer, self.owner):
+            with self.subTest(role=user.role):
+                second_session = Client()
+                self.assertTrue(second_session.login(username=user.username, password=self.password))
+                self.client.force_login(user)
+                response = self.client.post(url, {
+                    "old_password": self.password,
+                    "new_password1": new_password,
+                    "new_password2": new_password,
+                    "role": "owner",
+                    "username": "changed",
+                }, follow=True)
+                self.assertRedirects(response, url)
+                self.assertContains(response, "Your password has been updated.")
+                self.assertEqual(self.client.get(url).wsgi_request.user.pk, user.pk)
+                self.assertRedirects(second_session.get(url), f"{reverse('login')}?next={url}")
+                self.assertFalse(Client().login(username=user.username, password=self.password))
+                self.assertTrue(Client().login(username=user.username, password=new_password))
+                saved = User.objects.get(pk=user.pk)
+                self.assertEqual((saved.role, saved.username), (user.role, user.username))
+                self.assertNotEqual(saved.password, new_password)
+
+    def test_password_change_rejects_invalid_values_without_saving(self):
+        self.client.force_login(self.explorer)
+        url = reverse("account_settings")
+        safe = "Mossy-Tea-Path-796-Season"
+        for password, first, second, field, code in [
+            ("incorrect", safe, safe, "old_password", "password_incorrect"),
+            (self.password, safe, "different", "new_password2", "password_mismatch"),
+            (self.password, "123", "123", "new_password2", "password_too_short"),
+        ]:
+            with self.subTest(code=code):
+                response = self.client.post(url, {
+                    "old_password": password, "new_password1": first, "new_password2": second,
+                })
+                self.assertEqual(response.status_code, 200)
+                self.assertIn(code, [error.code for error in response.context["form"].errors.as_data()[field]])
+                self.assertContains(response, 'class="settings-password" open')
+                self.assertNotContains(response, f'value="{first}"')
+                self.explorer.refresh_from_db()
+                self.assertTrue(self.explorer.check_password(self.password))
+
+    def test_password_change_requires_authentication_and_csrf(self):
+        url = reverse("account_settings")
+        new_password = "Mossy-Tea-Path-796-Season"
+        payload = {"old_password": self.password, "new_password1": new_password, "new_password2": new_password}
+        self.assertEqual(self.client.post(url, payload).status_code, 302)
+        client = Client(enforce_csrf_checks=True)
+        client.force_login(self.explorer)
+        self.assertEqual(client.post(url, payload).status_code, 403)
+        self.assertEqual(client.get(url).status_code, 200)
+        token = client.cookies["csrftoken"].value
+        self.assertRedirects(
+            client.post(url, {**payload, "csrfmiddlewaretoken": token}),
+            reverse("settings_category", args=["account"]),
+        )
+
     def test_registration_hashes_password_and_ignores_submitted_role(self):
         response = self.client.post(reverse("register"), {**self.registration, "role": "owner"})
         self.assertRedirects(response, reverse("register"))
@@ -104,7 +185,7 @@ class AccountTests(TestCase):
             (self.explorer, "explorer_dashboard", "owner_dashboard",
              "explorer_dashboard.html", "Your matcha trail"),
             (self.owner, "owner_dashboard", "explorer_dashboard",
-             "owner_dashboard.html", "Your café business"),
+             "owner_dashboard.html", "Your destinations"),
         ):
             with self.subTest(role=user.role):
                 self.client.force_login(user)

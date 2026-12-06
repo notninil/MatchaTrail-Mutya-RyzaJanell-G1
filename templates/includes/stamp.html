@@ -1,0 +1,6 @@
+<span class="travel-stamp" aria-hidden="true">
+  <span>MatchaTrail</span>
+  {% include "includes/icon.html" with icon="leaf" %}
+  <strong>Visited</strong>
+  {% if stamp_date %}<span>{{ stamp_date|date:"d M Y" }}</span>{% endif %}
+</span>

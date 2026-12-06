@@ -1,13 +1,17 @@
-{% extends "base.html" %}
-{% block content %}
-<div class="page-heading"><div><p class="eyebrow">Café Owner / Visitor check-ins</p><h1>Check-ins at your café</h1><p class="intro">What Explorers have been ordering and saying. This view is read-only.</p></div><a class="text-link" href="{% url 'owner_dashboard' %}">Back to dashboard <span aria-hidden="true">↗</span></a></div>
-<dl class="stat-row"><div><dt>Check-ins</dt><dd>{{ stats.total }}</dd></div><div><dt>Average rating</dt><dd>{% if stats.average %}{{ stats.average|floatformat:1 }}/5{% else %}—{% endif %}</dd></div></dl>
-{% if checkins %}
-<div class="table-wrap"><table class="checkin-table">
-  <caption class="visually-hidden">Check-ins at your cafés</caption>
-  <thead><tr><th scope="col">Date</th><th scope="col">Café</th><th scope="col">Explorer</th><th scope="col">Drink</th><th scope="col">Rating</th><th scope="col">Notes</th></tr></thead>
-  <tbody>{% for c in checkins %}<tr><td>{{ c.visited_on|date:"M j, Y" }}</td><td>{{ c.cafe.name }}</td><td>{{ c.user.username }}</td><td>{{ c.drink_name }}</td><td><span class="rating" aria-label="{{ c.rating }} out of 5">{{ c.rating }}/5</span></td><td>{{ c.notes|default:"—"|truncatechars:80 }}</td></tr>{% endfor %}</tbody></table></div>
-{% else %}
-<div class="listing-empty"><span class="listing-symbol" aria-hidden="true">☷</span><h3>No check-ins yet.</h3><p>{% if user.cafes.exists %}Explorers' visits to your café will appear here.{% else %}No café is linked to your account yet, so there is nothing to show.{% endif %}</p></div>
-{% endif %}
+{% extends "passport_base.html" %}
+{% block title %}Visitor Check-ins{% endblock %}
+{% block book_class %}owner-visitors-book{% endblock %}
+{% block left_page %}
+<header class="folio-heading collection-heading"><p class="eyebrow">Café Owner · Read-only ledger</p><h1>Visitor check-ins</h1></header>
+{% if selected_cafe %}<p class="intro">{{ selected_cafe.name }} · <a class="text-link" href="{% url 'checkin_list' %}">View all cafés</a></p>{% endif %}
+{% if page_obj.number == 1 %}<dl class="ledger-summary" aria-label="Check-in totals"><div><dt>Visitor check-ins</dt><dd>{{ stats.total }}</dd></div><div><dt>Average rating</dt><dd>{% if stats.average is not None %}{{ stats.average|floatformat:1 }}/5{% else %}—{% endif %}</dd></div></dl>{% endif %}
+{% if left_records %}<div class="visitor-list folio-section" aria-label="Visitor records, left page">{% for c in left_records %}{% include "includes/visitor_ticket.html" %}{% endfor %}</div>{% endif %}
 {% endblock %}
+{% block right_page %}
+<h2>Guestbook entries</h2>
+{% if right_records %}
+<div class="visitor-list folio-section" aria-label="Visitor records">{% for c in right_records %}{% include "includes/visitor_ticket.html" %}{% endfor %}</div>
+{% elif not checkins %}{% include "includes/stamp_slots.html" %}<p>{% if selected_cafe or user.cafes.exists %}Explorer visits to your café will appear here.{% else %}Explorer visits will appear once a café is linked to your account.{% endif %}</p>{% endif %}
+{% endblock %}
+{% block left_footer %}<a class="text-link" href="{% url 'owner_dashboard' %}">Overview</a>{% endblock %}
+{% block right_footer %}<a class="text-link" href="{% url 'profile' %}">Profile {% include "includes/icon.html" with icon="arrow" %}</a>{% endblock %}

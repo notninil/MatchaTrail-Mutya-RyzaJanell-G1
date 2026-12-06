@@ -1,0 +1,5 @@
+{% if notes|length > note_limit|default:125 %}
+<details class="travel-notes"><summary>Read travel notes</summary><p>{{ notes|linebreaksbr }}</p></details>
+{% else %}
+<p>{{ notes|default:"No notes"|linebreaksbr }}</p>
+{% endif %}

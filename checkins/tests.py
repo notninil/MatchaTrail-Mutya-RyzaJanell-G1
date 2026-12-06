@@ -77,6 +77,175 @@ class CheckInTests(TestCase):
         self.assertEqual(visit.visited_on.isoformat(), self.data["visited_on"])
         self.assertEqual(visit.notes, self.data["notes"])
         self.assertContains(response, "Your check-in was added")
+        self.assertContains(response, 'class="notice notice-success notice-stamped"', count=1)
+        self.assertContains(response, "Matcha Boarding Pass")
+
+    def test_stamp_collection_links_to_the_explorers_own_ticket(self):
+        stamp_url = f"{self.list_url}?view=stamps"
+        self.assertContains(self.client.get(stamp_url), "Spread 1 of 1")
+        own = self.create_own()
+        response = self.client.get(stamp_url)
+        self.assertContains(response, "Stamp collection")
+        self.assertContains(response, f'href="{self.list_url}?ticket={own.pk}#ticket-{own.pk}"', count=1)
+        self.assertNotContains(response, f'#ticket-{self.visit.pk}"')
+        self.assertNotContains(response, f'#ticket-{self.unowned.pk}"')
+        self.assertContains(self.client.get(self.list_url), f'id="ticket-{own.pk}"')
+        self.assertEqual(self.client.get(self.list_url, {"ticket": self.visit.pk}).status_code, 404)
+
+        self.client.force_login(self.owner)
+        response = self.client.get(stamp_url)
+        self.assertContains(response, "Guestbook entries")
+        self.assertNotContains(response, "destination-stamp")
+        self.assertNotContains(response, self.unowned.drink_name)
+
+    def test_spreads_keep_all_records_in_order_across_collection_views(self):
+        today = timezone.localdate()
+        visits = [
+            CheckIn.objects.create(
+                user=self.explorer, cafe=self.cafe, drink_name=f"Journey {index}",
+                rating=4, visited_on=today - timedelta(days=index),
+            )
+            for index in range(33)
+        ]
+        for role, mode, total, size, ordered in (
+            (self.explorer, "stamps", 3, 16, visits),
+            (self.explorer, "", 17, 2, visits),
+            (self.owner, "", 6, 6, [visits[0], self.visit, *visits[1:]]),
+        ):
+            self.client.force_login(role)
+            seen = []
+            for number in range(1, total + 1):
+                response = self.client.get(self.list_url, {"view": mode, "page": number})
+                spread = response.context["page_obj"]
+                self.assertEqual(spread.paginator.num_pages, total)
+                self.assertLessEqual(len(spread), size)
+                self.assertEqual(spread.start_index(), len(seen) + 1)
+                if role == self.owner:
+                    self.assertEqual(len(response.context["left_records"]), 2 if number == 1 else 3)
+                self.assertContains(response, f"Spread {number} of {total}")
+                self.assertContains(response, f"{2 * number - 1:02d}</span>")
+                self.assertContains(response, f"{2 * number:02d}</span>")
+                seen.extend(response.context["left_records"])
+                seen.extend(response.context["right_records"])
+                self.assertEqual(spread.end_index(), len(seen))
+            self.assertEqual(seen, ordered)
+            for invalid, expected in (("not-a-page", 1), ("999", total)):
+                response = self.client.get(self.list_url, {"view": mode, "page": invalid})
+                self.assertEqual(response.context["page_obj"].number, expected)
+
+        self.client.force_login(self.explorer)
+        response = self.client.get(self.list_url, {"ticket": visits[-1].pk})
+        self.assertEqual(response.context["page_obj"].number, 17)
+        self.assertContains(response, f'id="ticket-{visits[-1].pk}"')
+
+    def test_owner_cafe_spread_keeps_non_owned_cafes_out(self):
+        cafes = [
+            Cafe.objects.create(name=f"Ledger {index:02d}", owner=self.owner)
+            for index in range(8)
+        ]
+        for explorer in (self.explorer, self.other):
+            CheckIn.objects.create(user=explorer, cafe=cafes[0], drink_name="Tea", rating=5)
+        outsider = User.objects.create_user("unrelated_visitor", "outsider@test.example")
+        other_owner = User.objects.create_user(
+            "other_owner", "other-owner@test.example", role=User.Role.OWNER,
+        )
+        self.other_cafe.owner = other_owner
+        self.other_cafe.save(update_fields=["owner"])
+        CheckIn.objects.create(user=outsider, cafe=self.other_cafe, drink_name="Tea", rating=1)
+        self.client.force_login(self.owner)
+        first = self.client.get(reverse("owner_dashboard"))
+        self.assertEqual(first.context["stats"]["cafes"], 9)
+        self.assertEqual(first.context["stats"]["visits"], 3)
+        self.assertAlmostEqual(first.context["stats"]["average"], 14 / 3)
+        self.assertEqual(first.context["stats"]["visitors"], 2)
+        self.assertEqual(first.context["left_cafes"], [])
+        self.assertEqual(first.context["right_cafes"], cafes[:4])
+        self.assertEqual(first.context["right_cafes"][0].unique_visitors, 2)
+        response = self.client.get(reverse("owner_dashboard"), {"page": 2})
+        self.assertEqual(response.context["page_obj"].number, 2)
+        self.assertEqual(response.context["left_cafes"] + response.context["right_cafes"], cafes[4:] + [self.cafe])
+        self.assertEqual(response.context["stats"], first.context["stats"])
+        self.assertNotContains(response, self.other_cafe.name)
+
+    def test_owner_performance_shows_empty_counts_without_inventing_a_rating(self):
+        owner = User.objects.create_user("empty_owner", role=User.Role.OWNER)
+        self.client.force_login(owner)
+        response = self.client.get(reverse("owner_dashboard"))
+        self.assertEqual(response.context["stats"], {
+            "cafes": 0, "visits": 0, "average": None, "visitors": 0,
+        })
+        self.assertContains(response, "Not yet rated")
+
+    def test_owner_cafe_insights_aggregate_all_owned_visits_and_limit_recent_feedback(self):
+        empty = Cafe.objects.create(name="Empty café", owner=self.owner)
+        today = timezone.localdate()
+        for days, drink, rating, notes in [
+            (0, "Hojicha", 1, ""),
+            (1, "Latte", 5, "Newest note"),
+            (2, "Latte", 5, "Second note"),
+            (3, "Usucha", 2, "Third note"),
+            (4, "Latte", 3, "Older note"),
+        ]:
+            CheckIn.objects.create(
+                user=self.explorer, cafe=self.cafe, visited_on=today - timedelta(days=days),
+                drink_name=drink, rating=rating, notes=notes,
+            )
+        other_owner = User.objects.create_user(
+            "insight_owner", "insight-owner@test.example", role=User.Role.OWNER,
+        )
+        self.other_cafe.owner = other_owner
+        self.other_cafe.save(update_fields=["owner"])
+        CheckIn.objects.create(
+            user=self.explorer, cafe=self.other_cafe, drink_name="Foreign drink",
+            rating=5, notes="Foreign feedback",
+        )
+        self.client.force_login(self.owner)
+        response = self.client.get(reverse("owner_dashboard"))
+        results = {cafe.pk: cafe for cafe in response.context["right_cafes"]}
+        self.assertEqual(set(results), {empty.pk, self.cafe.pk})
+        cafe = results[self.cafe.pk]
+        self.assertEqual([(d["drink_name"], d["total"]) for d in cafe.drink_counts], [
+            ("Latte", 3), ("Hojicha", 1), ("Other drink", 1), ("Usucha", 1),
+        ])
+        self.assertEqual(cafe.rating_distribution, [(1, 1), (2, 1), (3, 1), (4, 1), (5, 2)])
+        self.assertEqual(cafe.latest_visit, today)
+        self.assertEqual([row["notes"] for row in cafe.recent_feedback], [
+            "Newest note", "Second note", "Third note",
+        ])
+        self.assertIsNone(results[empty.pk].latest_visit)
+        self.assertEqual(results[empty.pk].drink_counts, [])
+        self.assertEqual(results[empty.pk].recent_feedback, [])
+        self.assertContains(response, "No recorded check-ins yet.")
+        self.assertContains(response, "5 / 5 stars")
+        self.assertContains(response, "See all recorded drinks")
+        self.assertNotContains(response, "Older note")
+        self.assertNotContains(response, "Foreign drink")
+        self.assertNotContains(response, "Foreign feedback")
+
+    def test_owner_cafe_filter_scopes_results_and_pagination(self):
+        second = Cafe.objects.create(name="Second owned café", owner=self.owner)
+        CheckIn.objects.create(user=self.other, cafe=second, drink_name="Unfiltered drink", rating=1)
+        other_owner = User.objects.create_user(
+            "other_owner", "other-owner@test.example", role=User.Role.OWNER,
+        )
+        self.other_cafe.owner = other_owner
+        self.other_cafe.save(update_fields=["owner"])
+        for days in range(1, 7):
+            CheckIn.objects.create(
+                user=self.other, cafe=self.cafe, drink_name="Tea", rating=5,
+                visited_on=timezone.localdate() - timedelta(days=days),
+            )
+        self.client.force_login(self.owner)
+        overview = self.client.get(reverse("owner_dashboard"))
+        self.assertContains(overview, f'{self.list_url}?cafe={self.cafe.pk}')
+        for page, size, other_page in [(1, 5, 2), (2, 2, 1)]:
+            response = self.client.get(self.list_url, {"cafe": self.cafe.pk, "page": page})
+            self.assertEqual(response.context["stats"]["total"], 7)
+            self.assertEqual(len(response.context["checkins"]), size)
+            self.assertTrue(all(visit.cafe_id == self.cafe.pk for visit in response.context["checkins"]))
+            self.assertContains(response, f'?cafe={self.cafe.pk}&amp;page={other_page}')
+        for cafe in [self.other_cafe.pk, "invalid", "0", str(2**63)]:
+            self.assertEqual(self.client.get(self.list_url, {"cafe": cafe}).status_code, 404)
 
     def test_empty_create_and_update_display_required_errors(self):
         visit = self.create_own()
@@ -113,6 +282,7 @@ class CheckInTests(TestCase):
         before = self.checkin_snapshot()
         response = self.client.post(self.create_url, self.data)
         self.assertContains(response, "Edit that check-in instead.")
+        self.assertNotContains(response, "notice-stamped")
         self.assertEqual(self.checkin_snapshot(), before)
 
     def test_invalid_or_inactive_cafe(self):
@@ -154,6 +324,7 @@ class CheckInTests(TestCase):
         self.assertEqual(visit.rating, data["rating"])
         self.assertEqual(set(CheckIn.objects.values_list("pk", flat=True)), original_ids)
         self.assertContains(response, "Your check-in was updated")
+        self.assertNotContains(response, "notice-stamped")
 
     def test_delete_confirmation_and_post(self):
         visit = self.create_own()
