@@ -1,0 +1,45 @@
+<div class="cafe-insights">
+  {% if cafe.checkin_count %}
+  <p><strong>Most recent visit</strong> · <time datetime="{{ cafe.latest_visit|date:'Y-m-d' }}">{{ cafe.latest_visit|date:"d M Y" }}</time></p>
+  <section aria-label="Recorded drinks">
+    <h3>Most recorded drinks</h3>
+    <p class="muted">Counts are MatchaTrail check-ins. Sales are outside these totals.</p>
+    <ul class="insight-bars">
+      {% for drink in cafe.drink_counts|slice:":3" %}
+      {% include "includes/cafe_insight_bar.html" with label=drink.drink_name count=drink.total total=cafe.checkin_count only %}
+      {% endfor %}
+    </ul>
+    {% if cafe.drink_counts|length > 3 %}
+    <details class="insight-more">
+      <summary>See all recorded drinks</summary>
+      <ul class="insight-bars">
+        {% for drink in cafe.drink_counts|slice:"3:" %}
+        {% include "includes/cafe_insight_bar.html" with label=drink.drink_name count=drink.total total=cafe.checkin_count only %}
+        {% endfor %}
+      </ul>
+    </details>
+    {% endif %}
+  </section>
+  <section aria-label="Rating distribution">
+    <h3>Rating distribution</h3>
+    <ul class="insight-bars">
+      {% for star, count in cafe.rating_distribution %}
+      {% with label=star|stringformat:"s"|add:" / 5 stars" %}
+      {% include "includes/cafe_insight_bar.html" with label=label count=count total=cafe.checkin_count only %}
+      {% endwith %}
+      {% endfor %}
+    </ul>
+  </section>
+  <section aria-label="Recent visitor feedback">
+    <h3>Recent visitor feedback</h3>
+    {% for feedback in cafe.recent_feedback %}
+    <figure>
+      <figcaption><time datetime="{{ feedback.visited_on|date:'Y-m-d' }}">{{ feedback.visited_on|date:"d M Y" }}</time> · {{ feedback.drink_name }} · {{ feedback.rating }}/5</figcaption>
+      <blockquote>{{ feedback.notes|linebreaksbr }}</blockquote>
+    </figure>
+    {% empty %}<p class="muted">No visitor notes yet.</p>{% endfor %}
+  </section>
+  {% else %}
+  <p class="muted">No recorded check-ins yet. Drink counts, ratings, and visitor feedback will appear here after a visit is logged.</p>
+  {% endif %}
+</div>

@@ -176,6 +176,52 @@ class CheckInTests(TestCase):
         })
         self.assertContains(response, "Not yet rated")
 
+    def test_owner_cafe_insights_aggregate_all_owned_visits_and_limit_recent_feedback(self):
+        empty = Cafe.objects.create(name="Empty café", owner=self.owner)
+        today = timezone.localdate()
+        for days, drink, rating, notes in [
+            (0, "Hojicha", 1, ""),
+            (1, "Latte", 5, "Newest note"),
+            (2, "Latte", 5, "Second note"),
+            (3, "Usucha", 2, "Third note"),
+            (4, "Latte", 3, "Older note"),
+        ]:
+            CheckIn.objects.create(
+                user=self.explorer, cafe=self.cafe, visited_on=today - timedelta(days=days),
+                drink_name=drink, rating=rating, notes=notes,
+            )
+        other_owner = User.objects.create_user(
+            "insight_owner", "insight-owner@test.example", role=User.Role.OWNER,
+        )
+        self.other_cafe.owner = other_owner
+        self.other_cafe.save(update_fields=["owner"])
+        CheckIn.objects.create(
+            user=self.explorer, cafe=self.other_cafe, drink_name="Foreign drink",
+            rating=5, notes="Foreign feedback",
+        )
+        self.client.force_login(self.owner)
+        response = self.client.get(reverse("owner_dashboard"))
+        results = {cafe.pk: cafe for cafe in response.context["right_cafes"]}
+        self.assertEqual(set(results), {empty.pk, self.cafe.pk})
+        cafe = results[self.cafe.pk]
+        self.assertEqual([(d["drink_name"], d["total"]) for d in cafe.drink_counts], [
+            ("Latte", 3), ("Hojicha", 1), ("Other drink", 1), ("Usucha", 1),
+        ])
+        self.assertEqual(cafe.rating_distribution, [(1, 1), (2, 1), (3, 1), (4, 1), (5, 2)])
+        self.assertEqual(cafe.latest_visit, today)
+        self.assertEqual([row["notes"] for row in cafe.recent_feedback], [
+            "Newest note", "Second note", "Third note",
+        ])
+        self.assertIsNone(results[empty.pk].latest_visit)
+        self.assertEqual(results[empty.pk].drink_counts, [])
+        self.assertEqual(results[empty.pk].recent_feedback, [])
+        self.assertContains(response, "No recorded check-ins yet.")
+        self.assertContains(response, "5 / 5 stars")
+        self.assertContains(response, "See all recorded drinks")
+        self.assertNotContains(response, "Older note")
+        self.assertNotContains(response, "Foreign drink")
+        self.assertNotContains(response, "Foreign feedback")
+
     def test_owner_cafe_filter_scopes_results_and_pagination(self):
         second = Cafe.objects.create(name="Second owned café", owner=self.owner)
         CheckIn.objects.create(user=self.other, cafe=second, drink_name="Unfiltered drink", rating=1)
