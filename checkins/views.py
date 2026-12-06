@@ -16,6 +16,7 @@ from matchatrail.pagination import SpreadPaginator
 
 from .forms import CheckInForm
 from .models import Cafe, CheckIn
+from .visit_reads import visit_drift, visit_rating, warn_if_visit_drift, with_visit_details
 from .visit_writes import save_visit
 
 
@@ -72,17 +73,24 @@ def checkin_list(request):
                 raise Http404
             selected_cafe = get_object_or_404(Cafe, owner=request.user, pk=cafe_id)
             checkins = checkins.filter(cafe=selected_cafe)
-        stats = checkins.aggregate(total=Count("id"), average=Avg("rating"))
+        stats = checkins.aggregate(
+            total=Count("id"), average=Avg(visit_rating()), drift=Count("id", filter=visit_drift()),
+        )
         template = "checkins/owner_list.html"
     elif request.user.role == User.Role.EXPLORER:
         checkins = CheckIn.objects.filter(user=request.user).select_related("cafe")
-        stats = checkins.aggregate(total=Count("id"), cafes=Count("cafe", distinct=True))
+        stats = checkins.aggregate(
+            total=Count("id"), cafes=Count("cafe", distinct=True), drift=Count("id", filter=visit_drift()),
+        )
         template = "checkins/list.html"
         stamp_view = request.GET.get("view") == "stamps"
         if not stamp_view and "ticket" in request.GET:
             page_number = ticket_spread(checkins, request.GET["ticket"])
     else:
         raise PermissionDenied
+    warn_if_visit_drift(stats.pop("drift"))
+    if not stamp_view:
+        checkins = with_visit_details(checkins)
     ordered = checkins.order_by(*CHECKIN_ORDER)
     if is_owner:
         paginator = SpreadPaginator(ordered, per_page=6, first_size=5)
@@ -136,8 +144,14 @@ def checkin_create(request):
 @explorer_required
 @require_http_methods(["GET", "POST"])
 def checkin_update(request, pk):
-    checkin = get_object_or_404(CheckIn, pk=pk, user=request.user)  # others' records are a 404
-    form = CheckInForm(request.POST if request.method == "POST" else None, instance=checkin, user=request.user)
+    if request.method == "POST":
+        checkin = get_object_or_404(CheckIn, pk=pk, user=request.user)
+        form = CheckInForm(request.POST, instance=checkin, user=request.user)
+    else:
+        checkin = get_display_checkin(request.user, pk)
+        form = CheckInForm(instance=checkin, user=request.user, initial={
+            "drink_name": checkin.visit_drink, "rating": checkin.visit_rating, "notes": checkin.visit_notes,
+        })
     if request.method == "POST" and _save_checkin(request, form, "Your check-in was updated."):
         return redirect("checkin_list")
     return render(request, "checkins/form.html",
@@ -147,9 +161,17 @@ def checkin_update(request, pk):
 @explorer_required
 @require_http_methods(["GET", "POST"])
 def checkin_delete(request, pk):
-    checkin = get_object_or_404(CheckIn, pk=pk, user=request.user)
     if request.method == "POST":
+        checkin = get_object_or_404(CheckIn, pk=pk, user=request.user)
         checkin.delete()
         messages.success(request, "The check-in was removed from your passport.", extra_tags="Removed")
         return redirect("checkin_list")
+    checkin = get_display_checkin(request.user, pk)
     return render(request, "checkins/confirm_delete.html", {"checkin": checkin, "title": "Delete check-in"})
+
+
+def get_display_checkin(user, pk):
+    visits = with_visit_details(CheckIn.objects.filter(user=user)).select_related("cafe")
+    checkin = get_object_or_404(visits.annotate(has_visit_drift=visit_drift()), pk=pk)
+    warn_if_visit_drift(int(checkin.has_visit_drift))
+    return checkin

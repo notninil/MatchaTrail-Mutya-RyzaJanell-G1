@@ -4,11 +4,11 @@
     <div class="pass-body">
       <p class="eyebrow">Destination / Café</p><h3>{{ c.cafe.name }}</h3><p class="muted">{{ c.cafe.city }}</p>
       <dl class="pass-details">
-        <div><dt>Matcha order</dt><dd>{{ c.drink_name }}</dd></div>
+        <div><dt>Matcha order</dt><dd>{{ c.visit_drink }}</dd></div>
         <div><dt>Visit date</dt><dd><time datetime="{{ c.visited_on|date:'Y-m-d' }}">{{ c.visited_on|date:"d M Y" }}</time></dd></div>
         <div><dt>Passport holder</dt><dd>{{ user.first_name|default:user.username }}</dd></div>
-        <div><dt>Rating</dt><dd><span class="rating">{{ c.rating }}/5</span></dd></div>
-        {% if c.notes %}<div class="pass-notes"><dt>Travel notes</dt><dd>{% include "includes/travel_notes.html" with notes=c.notes %}</dd></div>{% endif %}
+        <div><dt>Rating</dt><dd><span class="rating">{{ c.visit_rating }}/5</span></dd></div>
+        {% if c.visit_notes %}<div class="pass-notes"><dt>Travel notes</dt><dd>{% include "includes/travel_notes.html" with notes=c.visit_notes %}</dd></div>{% endif %}
       </dl>
       <div class="actions ticket-actions"><a href="{% url 'checkin_update' c.pk %}" aria-label="Edit check-in at {{ c.cafe.name }}">Edit check-in</a><a class="danger-link" href="{% url 'checkin_delete' c.pk %}" aria-label="Delete check-in at {{ c.cafe.name }}">Delete</a></div>
     </div>
