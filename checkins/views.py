@@ -1,13 +1,13 @@
 from functools import wraps
-
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
 from django.core.paginator import Paginator
 from django.db import IntegrityError
-from django.db.models import Avg, Count, Q
+from django.db.models import Avg, Count, Exists, OuterRef, Q
 from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 from django.views.decorators.http import require_http_methods
 
 from accounts.models import User
@@ -15,7 +15,7 @@ from matchatrail.database import unique_violation
 from matchatrail.pagination import SpreadPaginator
 
 from .forms import CheckInForm
-from .models import Cafe, CheckIn
+from .models import Cafe, CheckIn, Favorite
 from .visit_reads import visit_drift, visit_rating, warn_if_visit_drift, with_visit_details
 from .visit_writes import save_visit
 
@@ -91,6 +91,10 @@ def checkin_list(request):
     warn_if_visit_drift(stats.pop("drift"))
     if not stamp_view:
         checkins = with_visit_details(checkins)
+    if not is_owner and not stamp_view:
+        checkins = checkins.annotate(cafe_saved=Exists(
+            Favorite.objects.filter(user=request.user, cafe_id=OuterRef("cafe_id")),
+        ))
     ordered = checkins.order_by(*CHECKIN_ORDER)
     if is_owner:
         paginator = SpreadPaginator(ordered, per_page=6, first_size=5)
@@ -175,3 +179,39 @@ def get_display_checkin(user, pk):
     checkin = get_object_or_404(visits.annotate(has_visit_drift=visit_drift()), pk=pk)
     warn_if_visit_drift(int(checkin.has_visit_drift))
     return checkin
+
+
+@explorer_required
+@require_http_methods(["POST"])
+def save_favorite(request, cafe_id):
+    if not 0 < cafe_id < 2**63:
+        raise Http404
+    cafe = get_object_or_404(
+        Cafe.objects.filter(checkins__user=request.user).distinct(), pk=cafe_id,
+    )
+    _, created = Favorite.objects.get_or_create(user=request.user, cafe=cafe)
+    if created:
+        messages.success(request, "Café saved.")
+    return favorite_return(request)
+
+
+@explorer_required
+@require_http_methods(["POST"])
+def remove_favorite(request, cafe_id):
+    if not 0 < cafe_id < 2**63:
+        raise Http404
+    deleted, _ = Favorite.objects.filter(user=request.user, cafe_id=cafe_id).delete()
+    if deleted:
+        messages.success(request, "Café removed from Saved cafés.")
+    return favorite_return(request)
+
+
+def favorite_return(request):
+    from urllib.parse import urlencode
+
+    page = request.POST.get("page", "1")
+    if not page.isascii() or not page.isdecimal() or len(page) > 10 or int(page) < 1:
+        page = "1"
+    if request.POST.get("source") == "overview":
+        return redirect(reverse("explorer_dashboard") + "?" + urlencode({"saved_page": page}) + "#saved-cafes")
+    return redirect(reverse("checkin_list") + "?" + urlencode({"page": page}))

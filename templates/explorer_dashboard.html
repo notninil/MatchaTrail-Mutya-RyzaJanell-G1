@@ -14,5 +14,6 @@
 </section>
 {% if recent %}<section class="folio-section" aria-labelledby="memory-heading"><h2 id="memory-heading">Matcha memories</h2>
 <ul class="memory-list">{% for c in recent %}<li><div><a href="{% url 'checkin_list' %}?ticket={{ c.pk }}#ticket-{{ c.pk }}">{{ c.visit_drink }}</a><span>{{ c.cafe.name }}</span></div><time datetime="{{ c.visited_on|date:'Y-m-d' }}">{{ c.visited_on|date:"d M Y" }}</time></li>{% endfor %}</ul></section>{% endif %}
+{% include "includes/saved_cafes.html" %}
 {% endblock %}
 {% block right_footer %}<a class="text-link" href="{% url 'checkin_list' %}?view=stamps">Next · Stamps {% include "includes/icon.html" with icon="arrow" %}</a>{% endblock %}

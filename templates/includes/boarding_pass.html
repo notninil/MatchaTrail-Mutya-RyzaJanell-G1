@@ -10,7 +10,7 @@
         <div><dt>Rating</dt><dd><span class="rating">{{ c.visit_rating }}/5</span></dd></div>
         {% if c.visit_notes %}<div class="pass-notes"><dt>Travel notes</dt><dd>{% include "includes/travel_notes.html" with notes=c.visit_notes %}</dd></div>{% endif %}
       </dl>
-      <div class="actions ticket-actions"><a href="{% url 'checkin_update' c.pk %}" aria-label="Edit check-in at {{ c.cafe.name }}">Edit check-in</a><a class="danger-link" href="{% url 'checkin_delete' c.pk %}" aria-label="Delete check-in at {{ c.cafe.name }}">Delete</a></div>
+      <div class="actions ticket-actions"><a href="{% url 'checkin_update' c.pk %}" aria-label="Edit check-in at {{ c.cafe.name }}">Edit check-in</a><a class="danger-link" href="{% url 'checkin_delete' c.pk %}" aria-label="Delete check-in at {{ c.cafe.name }}">Delete</a>{% include "includes/favorite_action.html" with cafe=c.cafe saved=c.cafe_saved source="tickets" page=page_obj.number %}</div>
     </div>
     <div class="ticket-stub" aria-hidden="true">{% include "includes/stamp.html" with stamp_date=c.visited_on %}<span class="barcode"></span></div>
   </div>

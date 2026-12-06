@@ -1,6 +1,6 @@
 # Step 8.2.4 production rollout notes
 
-The legacy CheckIn fields remain authoritative for all views and forms. Migration 0003 fills the derived MenuItem and Review records and only updates the nullable menu link on existing check-ins. The application writes both representations in one transaction. Favorites remains unused.
+Step 8.2.4 retained legacy reads. Step 8.2.5 switched display and analytics to normalized relationships with logged compatibility fallback. Migration 0003 fills the derived MenuItem and Review records and only updates the nullable menu link on existing check-ins. The application writes both representations in one transaction. Step 8.2.6 adds Explorer Favorites independently of visit normalization.
 
 ## Release order
 

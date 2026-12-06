@@ -1,0 +1,6 @@
+<form class="favorite-action" method="post" action="{% if saved %}{% url 'favorite_remove' cafe.pk %}{% else %}{% url 'favorite_save' cafe.pk %}{% endif %}">
+  {% csrf_token %}
+  <input type="hidden" name="source" value="{{ source }}">
+  <input type="hidden" name="page" value="{{ page }}">
+  <button type="submit" class="text-link" aria-label="{% if saved %}Remove {{ cafe.name }} from Saved caf&eacute;s{% else %}Save {{ cafe.name }}{% endif %}">{% if saved %}Remove{% else %}Save{% endif %}</button>
+</form>

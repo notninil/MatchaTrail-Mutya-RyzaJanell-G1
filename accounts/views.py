@@ -6,6 +6,7 @@ from django.contrib.auth.decorators import login_required
 from django.contrib.auth.forms import PasswordChangeForm
 from django.contrib.auth.views import LoginView
 from django.core.exceptions import PermissionDenied
+from django.core.paginator import Paginator
 from django.db import IntegrityError, transaction
 from django.db.models import Avg, Count, F, Max, Q, Window
 from django.db.models.functions import RowNumber
@@ -15,7 +16,7 @@ from django.urls import reverse
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_http_methods
 
-from checkins.models import Cafe, CheckIn
+from checkins.models import Cafe, CheckIn, Favorite
 from checkins.visit_reads import (
     drink_label, visit_drift, visit_rating, warn_if_visit_drift, with_visit_details,
 )
@@ -53,7 +54,11 @@ def explorer_dashboard(request):
     stats = mine.aggregate(total=Count("pk"), drift=Count("pk", filter=visit_drift()))
     warn_if_visit_drift(stats["drift"])
 
+    saved = Favorite.objects.filter(user=request.user).select_related("cafe").order_by("cafe__name", "cafe_id")
+    saved_page = Paginator(saved, 8).get_page(request.GET.get("saved_page"))
     return render(request, "explorer_dashboard.html", {
+        "saved_page": saved_page,
+        "saved_open": "saved_page" in request.GET,
         "title": "Explorer dashboard",
         "recent": mine.select_related("cafe").annotate(visit_drink=drink_label()).order_by("-visited_on", "-created_at", "-pk")[:3],
         "total": stats["total"],
