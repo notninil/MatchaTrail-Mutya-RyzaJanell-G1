@@ -6,7 +6,7 @@ from getpass import GetPassWarning, getpass
 from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError
 from django.core.management.base import BaseCommand, CommandError
-from django.db import transaction
+from django.db import connection, transaction
 
 from accounts.models import User
 from checkins.models import Cafe
@@ -39,6 +39,9 @@ class Command(BaseCommand):
             action="store_true",
             help="Replace both demo account passwords with explicitly supplied values.",
         )
+        parser.add_argument("--showcase", action="store_true", help="Prepare the full PD4 demo dataset.")
+        parser.add_argument("--dry-run", action="store_true", help="Validate the PD4 dataset without writes.")
+        parser.add_argument("--expect-backend", choices=("sqlite", "postgresql"))
 
     def get_password(self, user, variable):
         password = os.environ.get(variable)
@@ -61,6 +64,15 @@ class Command(BaseCommand):
 
     @transaction.atomic
     def handle(self, *args, **options):
+        if options["showcase"]:
+            from ._demo_showcase import seed_showcase
+
+            if options["expect_backend"] != connection.vendor:
+                raise CommandError("Specify --expect-backend matching Django's active database backend.")
+            self.stdout.write(f"Selected backend: {connection.vendor}.")
+            return seed_showcase(self, options)
+        if options["dry_run"] or options["expect_backend"]:
+            raise CommandError("--dry-run and --expect-backend require --showcase.")
         accounts = {}
         pending = []
         for username, role, variable in DEMO_ACCOUNTS:
