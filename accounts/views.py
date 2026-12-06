@@ -1,14 +1,18 @@
 from collections import defaultdict
 
 from django.contrib import messages
+from django.contrib.auth import update_session_auth_hash
 from django.contrib.auth.decorators import login_required
+from django.contrib.auth.forms import PasswordChangeForm
 from django.contrib.auth.views import LoginView
 from django.core.exceptions import PermissionDenied
 from django.db import IntegrityError, transaction
 from django.db.models import Avg, Count, F, Max, Q, Window
 from django.db.models.functions import RowNumber
+from django.http import Http404, HttpResponseNotAllowed
 from django.shortcuts import redirect, render
 from django.urls import reverse
+from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_http_methods
 
 from checkins.models import Cafe, CheckIn
@@ -121,6 +125,41 @@ def add_cafe_insights(cafes, owner, stars):
         cafe.drink_counts = drinks_by_cafe[cafe.pk]
         cafe.rating_distribution = [(star, getattr(cafe, f"rating_{star}")) for star in stars]
         cafe.recent_feedback = feedback_by_cafe[cafe.pk]
+
+
+SETTINGS_CATEGORIES = {
+    "account": "Account & Security",
+    "appearance": "Appearance",
+    "about": "About",
+}
+
+
+@login_required
+@never_cache
+@require_http_methods(["GET", "HEAD", "POST"])
+def account_settings(request, category="account"):
+    if request.user.role not in (User.Role.EXPLORER, User.Role.OWNER):
+        raise PermissionDenied
+    if category not in SETTINGS_CATEGORIES:
+        raise Http404
+
+    form = None
+    if category == "account":
+        form = PasswordChangeForm(request.user, request.POST if request.method == "POST" else None)
+        if request.method == "POST" and form.is_valid():
+            user = form.save()
+            update_session_auth_hash(request, user)
+            messages.success(request, "Your password has been updated.")
+            return redirect("settings_category", category="account")
+    elif request.method == "POST":
+        return HttpResponseNotAllowed(["GET", "HEAD"])
+
+    return render(request, "account_settings.html", {
+        "category": category,
+        "categories": SETTINGS_CATEGORIES,
+        "category_title": SETTINGS_CATEGORIES[category],
+        "form": form,
+    })
 
 
 @login_required

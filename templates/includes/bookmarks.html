@@ -9,6 +9,7 @@
   <a class="bookmark bookmark-tickets" href="{% url 'checkin_list' %}" {% if current == "checkin_list" and request.GET.view != "stamps" %}aria-current="page"{% elif current == "checkin_create" or current == "checkin_update" or current == "checkin_delete" %}aria-current="location"{% endif %}>{% include "includes/icon.html" with icon="ticket" %} Tickets</a>
   {% endif %}
   <a class="bookmark bookmark-profile" href="{% url 'profile' %}" {% if current == "profile" %}aria-current="page"{% endif %}>{% include "includes/icon.html" with icon="person" %} Profile</a>
+  <a class="bookmark bookmark-settings" href="{% url 'account_settings' %}" {% if current == "account_settings" or current == "settings_category" %}aria-current="page"{% endif %}>{% include "includes/icon.html" with icon="gear" %} Settings</a>
   {% endwith %}
   <form method="post" action="{% url 'logout' %}" data-transition="close">{% csrf_token %}<button class="bookmark bookmark-logout" type="submit">{% include "includes/icon.html" with icon="exit" %} Log out</button></form>
 </nav>
