@@ -4,7 +4,7 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
 from django.core.paginator import Paginator
-from django.db import IntegrityError, transaction
+from django.db import IntegrityError
 from django.db.models import Avg, Count, Q
 from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
@@ -16,6 +16,7 @@ from matchatrail.pagination import SpreadPaginator
 
 from .forms import CheckInForm
 from .models import Cafe, CheckIn
+from .visit_writes import save_visit
 
 
 CHECKIN_ORDER = ("-visited_on", "-created_at", "-pk")
@@ -107,9 +108,9 @@ def checkin_list(request):
 def _save_checkin(request, form, success_message):
     if form.is_valid():
         try:
-            with transaction.atomic():
-                form.instance.user = request.user  # always the signed-in user, never client data
-                form.save()
+            visit = form.save(commit=False)
+            visit.user = request.user
+            save_visit(visit)
         except IntegrityError as error:
             if unique_violation(error) not in {
                 "checkins_one_per_cafe_per_day",

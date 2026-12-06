@@ -9,7 +9,7 @@ from django.test import TestCase
 
 from accounts.models import User
 from checkins.management.commands._demo_showcase import PLACES, TOTALS, fixture_visits
-from checkins.models import Cafe, CheckIn
+from checkins.models import Cafe, CheckIn, Favorite, MenuItem, Review
 
 
 class DemoShowcaseTests(TestCase):
@@ -31,6 +31,13 @@ class DemoShowcaseTests(TestCase):
         snapshot = list(CheckIn.objects.order_by("pk").values())
         self.seed()
         self.assertEqual(list(CheckIn.objects.order_by("pk").values()), snapshot)
+        self.assertEqual(Review.objects.count(), len(snapshot))
+        self.assertEqual(MenuItem.objects.count(), len({(v["cafe_id"], v["drink_name"]) for v in snapshot}))
+        self.assertFalse(Favorite.objects.exists())
+        for visit in CheckIn.objects.select_related("menu_item", "review"):
+            self.assertEqual((visit.menu_item.cafe_id, visit.menu_item.display_name),
+                             (visit.cafe_id, visit.drink_name))
+            self.assertEqual((visit.review.rating, visit.review.notes), (visit.rating, visit.notes))
         owner = User.objects.get(username="owner_demo")
         explorer = User.objects.get(username="explorer_demo")
         self.assertEqual(explorer.checkins.count(), 36)

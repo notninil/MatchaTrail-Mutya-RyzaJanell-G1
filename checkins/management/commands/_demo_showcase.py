@@ -5,6 +5,7 @@ from django.db.models import Q
 
 from accounts.models import User
 from checkins.models import Cafe, CheckIn
+from checkins.visit_writes import save_visit, synchronize_visit
 
 from .seed_demo import DEMO_ACCOUNTS
 
@@ -164,5 +165,7 @@ def seed_showcase(command, options):
         if visit.pk is None or any(getattr(visit, field) != value for field, value in values.items()):
             for field, value in values.items():
                 setattr(visit, field, value)
-            visit.save()
+            save_visit(visit)
+        else:
+            synchronize_visit(visit, visit._state.db)
     command.stdout.write(command.style.SUCCESS(f"Verified showcase totals: {summary}"))
