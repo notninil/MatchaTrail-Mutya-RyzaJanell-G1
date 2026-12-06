@@ -1,0 +1,13 @@
+<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+{% if icon == "compass" %}<circle cx="12" cy="12" r="9"/><path d="m15.8 8.2-2.2 5.4-5.4 2.2 2.2-5.4 5.4-2.2Z"/>
+{% elif icon == "pin" %}<path d="M19 10c0 5-7 10-7 10S5 15 5 10a7 7 0 1 1 14 0Z"/><circle cx="12" cy="10" r="2.4"/>
+{% elif icon == "ticket" %}<path d="M3 6h18v4a2 2 0 0 0 0 4v4H3v-4a2 2 0 0 0 0-4V6Zm12 1v2m0 2v2m0 2v2"/>
+{% elif icon == "person" %}<circle cx="12" cy="8" r="3.5"/><path d="M5 20v-2a7 5 0 0 1 14 0v2"/>
+{% elif icon == "gear" %}<path d="m10 3-.7 2.5-2 .9-2.3-1.1-2 3.4 1.9 1.7v2.2L3 14.3l2 3.4 2.3-1.1 2 .9L10 20h4l.7-2.5 2-.9 2.3 1.1 2-3.4-1.9-1.7v-2.2L21 8.7l-2-3.4-2.3 1.1-2-.9L14 3z"/><circle cx="12" cy="11.5" r="3"/>
+{% elif icon == "exit" %}<path d="M10 5H5v14h5m5-11 4 4-4 4m4-4H9"/>
+{% elif icon == "leaf" %}<path d="M5 19C6 12 12 7 19 5c1 8-4 13-11 11m1-2 5-2"/>
+{% elif icon == "plus" %}<path d="M12 5v14M5 12h14"/>
+{% elif icon == "eye" %}<path d="M2 12s4-6 10-6 10 6 10 6-4 6-10 6S2 12 2 12Z"/><circle cx="12" cy="12" r="2.5"/>
+{% else %}<path d="M4 12h15m-6-6 6 6-6 6"/>
+{% endif %}
+</svg>

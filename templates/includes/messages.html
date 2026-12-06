@@ -1,0 +1,6 @@
+{% for message in messages %}
+<div class="notice notice-{{ message.level_tag }}{% if 'Your check-in was added' in message.message and message.level_tag == 'success' %} notice-stamped{% endif %}" role="{% if message.level_tag == 'error' or message.level_tag == 'warning' %}alert{% else %}status{% endif %}">
+  {% if 'Your check-in was added' in message.message and message.level_tag == 'success' %}{% include "includes/stamp.html" %}{% endif %}
+  <div><span class="notice-label">{% if "Removed" in message.tags %}Removed{% elif message.level_tag == "success" %}Saved{% else %}{{ message.level_tag|capfirst }}{% endif %}</span><p>{{ message }}</p></div>
+</div>
+{% endfor %}

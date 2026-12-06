@@ -1,0 +1,11 @@
+<article class="visitor-ticket" data-visit-id="{{ c.pk }}">
+  <span class="ticket-icon">{% include "includes/icon.html" with icon="ticket" %}</span>
+  <div class="visitor-heading">
+    <p class="eyebrow">{{ c.cafe.name|truncatechars:68 }}</p><h3>{{ c.drink_name|truncatechars:65 }}</h3>
+    {% if c.cafe.name|length > 68 or c.drink_name|length > 65 %}
+    <details class="visitor-details"><summary>Full café and drink names</summary><dl><div><dt>Café</dt><dd>{{ c.cafe.name }}</dd></div><div><dt>Drink</dt><dd>{{ c.drink_name }}</dd></div></dl></details>
+    {% endif %}
+  </div>
+  <dl class="pass-details"><div><dt>Explorer</dt><dd>{{ c.user.username }}</dd></div><div><dt>Visit date</dt><dd><time datetime="{{ c.visited_on|date:'Y-m-d' }}">{{ c.visited_on|date:"d M Y" }}</time></dd></div><div><dt>Rating</dt><dd><span class="rating">{{ c.rating }}/5</span></dd></div></dl>
+  <div class="visitor-notes">{% include "includes/travel_notes.html" with notes=c.notes note_limit=85 %}</div>
+</article>

@@ -1,0 +1,9 @@
+{% load static %}
+<div class="turn-cover" aria-hidden="true">
+  <div class="turn-cover-front">
+    <span>MatchaTrail</span>
+    {% include "includes/heritage_seal.html" with width=300 height=230 treatment="cover-brand-mark" only %}
+    <strong>{% if user.role == "owner" %}Guestbook{% else %}Passport{% endif %}</strong>
+  </div>
+  <div class="turn-cover-back"></div>
+</div>

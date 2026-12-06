@@ -1,10 +1,8 @@
 {% extends "base.html" %}
 {% block title %}Page not found{% endblock %}
 {% block content %}
-<section class="access-denied" aria-labelledby="error-title">
-  <p class="eyebrow">404 / Page not found</p>
-  <h1 id="error-title">This trail ends here.</h1>
-  <p class="intro">The page or record is unavailable. Check the address or return to your dashboard.</p>
-  <a class="button" href="{% url 'dashboard' %}">Return to dashboard</a>
+<section class="error-ticket error-folio" aria-labelledby="error-title">
+  <div><p class="eyebrow">404 · Page not found</p><h1 id="error-title">A destination off the trail.</h1><p class="intro">This trail ends here. The page or record is unavailable.</p><a class="button" href="{% url 'dashboard' %}">Return to dashboard {% include "includes/icon.html" with icon="arrow" %}</a></div>
+  {% include "includes/passport.html" with open_passport=True %}
 </section>
 {% endblock %}

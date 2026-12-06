@@ -1,16 +1,16 @@
-
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.views import LoginView
 from django.core.exceptions import PermissionDenied
 from django.db import IntegrityError, transaction
-from django.db.models import Avg, Count
+from django.db.models import Avg, Count, Q
 from django.shortcuts import redirect, render
 from django.urls import reverse
 from django.views.decorators.http import require_http_methods
 
 from checkins.models import Cafe, CheckIn
 from matchatrail.database import unique_violation
+from matchatrail.pagination import SpreadPaginator
 from .forms import ProfileForm, RegistrationForm
 from .models import User
 
@@ -43,7 +43,7 @@ def explorer_dashboard(request):
 
     return render(request, "explorer_dashboard.html", {
         "title": "Explorer dashboard",
-        "recent": mine.select_related("cafe")[:3],
+        "recent": mine.select_related("cafe").order_by("-visited_on", "-created_at", "-pk")[:3],
         "total": mine.count(),
         "cafes": mine.values("cafe").distinct().count(),
     })
@@ -54,14 +54,34 @@ def owner_dashboard(request):
     if request.user.role != User.Role.OWNER:
         raise PermissionDenied
 
-    cafes = Cafe.objects.filter(owner=request.user).annotate(
+    owned = Cafe.objects.filter(owner=request.user)
+    stats = owned.aggregate(
+        cafes=Count("pk", distinct=True),
+        visits=Count("checkins"),
+        average=Avg("checkins__rating"),
+        visitors=Count(
+            "checkins__user", filter=Q(checkins__user__role=User.Role.EXPLORER), distinct=True,
+        ),
+    )
+    cafes = owned.annotate(
         checkin_count=Count("checkins"),
         avg_rating=Avg("checkins__rating"),
-    )
+        unique_visitors=Count(
+            "checkins__user", filter=Q(checkins__user__role=User.Role.EXPLORER), distinct=True,
+        ),
+    ).order_by("name", "pk")
+    page_obj = SpreadPaginator(cafes, per_page=8, first_size=4).get_page(request.GET.get("page"))
+    records = list(page_obj)
+    left_count = (len(records) + 1) // 2
+    if page_obj.number == 1:
+        left_count = 0
 
     return render(request, "owner_dashboard.html", {
         "title": "Café Owner dashboard",
-        "cafes": cafes,
+        "left_cafes": records[:left_count],
+        "right_cafes": records[left_count:],
+        "page_obj": page_obj,
+        "stats": stats,
     })
 
 

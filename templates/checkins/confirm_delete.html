@@ -1,5 +1,12 @@
-{% extends "base.html" %}
-{% block content %}
-<div class="page-heading"><div><p class="eyebrow">Matcha passport / Delete</p><h1>Delete this check-in?</h1><p class="intro">{{ checkin.drink_name }} at {{ checkin.cafe.name }} on {{ checkin.visited_on|date:"M j, Y" }}. This can't be undone.</p></div></div>
-<form method="post" class="form-actions">{% csrf_token %}<button class="button danger" type="submit">Yes, delete it</button><a href="{% url 'checkin_list' %}">Keep it</a></form>
+{% extends "passport_base.html" %}
+{% block title %}Delete check-in{% endblock %}
+{% block left_number %}11{% endblock %}{% block right_number %}12{% endblock %}
+{% block left_page %}
+<header class="folio-heading"><p class="eyebrow">Matcha Passport · Delete check-in</p><h1>Remove this memory?</h1><p class="intro">Delete this check-in? Its journey and corresponding stamp will be removed. This can’t be undone.</p></header>
+<div class="deletion-stamp">{% include "includes/stamp.html" with stamp_date=checkin.visited_on %}</div>
+{% endblock %}
+{% block right_page %}
+<h2>{{ checkin.cafe.name }}</h2>
+<dl class="identity-details"><div><dt>Matcha order</dt><dd>{{ checkin.drink_name }}</dd></div><div><dt>Visit date</dt><dd><time datetime="{{ checkin.visited_on|date:'Y-m-d' }}">{{ checkin.visited_on|date:"d M Y" }}</time></dd></div><div><dt>Rating</dt><dd>{{ checkin.rating }}/5</dd></div></dl>
+<form method="post" class="actions folio-section" data-pending>{% csrf_token %}<a class="button secondary" href="{% url 'checkin_list' %}">Cancel · Keep it</a><button class="button danger" type="submit">Delete check-in</button></form>
 {% endblock %}

@@ -1,0 +1,10 @@
+<a class="destination-stamp {% if visit.cafe_id|divisibleby:4 %}stamp-circle{% elif visit.cafe_id|add:'-1'|divisibleby:4 %}stamp-oval{% elif visit.cafe_id|add:'-2'|divisibleby:4 %}stamp-rectangle{% else %}stamp-octagon{% endif %}" href="{% url 'checkin_list' %}?ticket={{ visit.pk }}#ticket-{{ visit.pk }}">
+  <span class="stamp-caption">MatchaTrail · Visited</span>
+  {% if visit.cafe_id|divisibleby:2 %}{% include "includes/icon.html" with icon="leaf" %}{% else %}{% include "includes/icon.html" with icon="pin" %}{% endif %}
+  {% if compact_stamp %}
+    {% if visit.cafe_id|divisibleby:4 %}{% with short_name=visit.cafe.name|truncatechars:24 %}<strong>{{ short_name }}</strong>{% if short_name != visit.cafe.name %}<span class="visually-hidden">Full café name: {{ visit.cafe.name }}.</span>{% endif %}{% endwith %}
+    {% else %}{% with short_name=visit.cafe.name|truncatechars:35 %}<strong>{{ short_name }}</strong>{% if short_name != visit.cafe.name %}<span class="visually-hidden">Full café name: {{ visit.cafe.name }}.</span>{% endif %}{% endwith %}{% endif %}
+  {% else %}<strong>{{ visit.cafe.name|truncatechars:48 }}</strong>{% endif %}
+  <time datetime="{{ visit.visited_on|date:'Y-m-d' }}">{{ visit.visited_on|date:"d M Y" }}</time>
+  <span class="visually-hidden">View boarding pass</span>
+</a>

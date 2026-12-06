@@ -104,7 +104,7 @@ class AccountTests(TestCase):
             (self.explorer, "explorer_dashboard", "owner_dashboard",
              "explorer_dashboard.html", "Your matcha trail"),
             (self.owner, "owner_dashboard", "explorer_dashboard",
-             "owner_dashboard.html", "Your café business"),
+             "owner_dashboard.html", "Your destinations"),
         ):
             with self.subTest(role=user.role):
                 self.client.force_login(user)

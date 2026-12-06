@@ -1,10 +1,8 @@
 {% extends "base.html" %}
 {% block title %}Access denied{% endblock %}
 {% block content %}
-<section class="access-denied" aria-labelledby="denied-title">
-  <p class="eyebrow">403 / Access denied</p><h1 id="denied-title">A different trail.</h1>
-  <p class="intro">This dashboard belongs to another account role.</p>
-  <p>Your {% if user.is_authenticated %}{{ user.get_role_display }}{% else %}MatchaTrail{% endif %} account has its own space. Head back to continue.</p>
-  <a class="button" href="{% url 'dashboard' %}">Go to your dashboard <span aria-hidden="true">→</span></a>
+<section class="error-ticket error-folio" aria-labelledby="error-title">
+  <div><p class="eyebrow">403 · Access denied</p><h1 id="error-title">This page is reserved.</h1><p class="intro">Your account doesn’t have permission to open this page.</p><a class="button" href="{% url 'dashboard' %}">Go to your dashboard {% include "includes/icon.html" with icon="arrow" %}</a></div>
+  {% include "includes/passport.html" with open_passport=True %}
 </section>
 {% endblock %}

@@ -1,20 +1,21 @@
-{% extends "base.html" %}
-{% block content %}
-<div class="page-heading"><div><p class="eyebrow">Account / Personal details</p><h1>My profile</h1><p class="intro">The details that make this account yours.</p></div><a class="text-link" href="{% url 'dashboard' %}">Back to dashboard <span aria-hidden="true">↗</span></a></div>
-<div class="profile-layout">
-  <aside class="profile-identity" aria-labelledby="identity-title">
-    <p class="eyebrow">Account information</p><h2 id="identity-title">Your identity.</h2>
-    <dl><dt>Account role</dt><dd class="role-name">{{ user.get_role_display }}</dd><dt>Username</dt><dd>{{ user.username }}</dd></dl>
-    <p class="muted">Your username and account role are managed separately from your personal details.</p>
-  </aside>
-  <section class="profile-editor" aria-labelledby="details-title">
-    <h2 id="details-title">Personal details</h2><p class="muted">Email is required. Your name and contact number are optional.</p>
-    {% if form.errors %}<div class="form-alert" role="alert"><p class="error-heading">Your changes haven't been saved.</p><p>Check the highlighted fields below.</p></div>{% endif %}
-    <form method="post" action="{% url 'profile' %}" class="account-form profile-form">
-      {% csrf_token %}
-      {% include "includes/form_fields.html" %}
-      <div class="form-actions"><button class="button" type="submit">Save changes <span aria-hidden="true">→</span></button><a href="{% url 'profile' %}">Discard changes</a></div>
-    </form>
-  </section>
+{% extends "passport_base.html" %}
+{% block title %}My Profile{% endblock %}
+{% block left_number %}07{% endblock %}{% block right_number %}08{% endblock %}
+{% block left_page %}
+<header class="folio-heading"><p class="eyebrow">My Profile · {% if user.role == "owner" %}Guestbook proprietor{% else %}Passport holder{% endif %}</p><h1>{% if user.role == "owner" %}Proprietor profile{% else %}Passport holder{% endif %}</h1></header>
+<div class="identification-frame">
+  <span class="initials" aria-hidden="true">{{ user.first_name|default:user.username|slice:":1"|upper }}{{ user.last_name|slice:":1"|upper }}</span>
+  <div><p class="eyebrow">Account identity</p><h2>{{ user.get_full_name|default:user.username }}</h2></div>
 </div>
+<dl class="identity-details"><div><dt>Username</dt><dd>{{ user.username }}</dd></div><div><dt>Account role</dt><dd>{{ user.get_role_display }}</dd></div><div><dt>Email</dt><dd>{{ user.email }}</dd></div></dl>
 {% endblock %}
+{% block right_page %}
+<h2>Personal details</h2><p class="intro">Email is required. Your name and contact number are optional.</p>
+{% if form.errors %}<div class="form-alert folio-section" role="alert"><p class="error-heading">Your changes haven't been saved.</p><p>Check the highlighted fields below.</p></div>{% endif %}
+<form method="post" action="{% url 'profile' %}" class="account-form folio-section" data-pending>
+  {% csrf_token %}
+  {% include "includes/form_fields.html" %}
+  <div class="actions"><button class="button" type="submit">Save changes {% include "includes/icon.html" with icon="arrow" %}</button><a class="text-link" href="{% url 'profile' %}">Discard changes</a></div>
+</form>
+{% endblock %}
+{% block left_footer %}<a class="text-link" href="{% url 'checkin_list' %}">Previous · {% if user.role == "owner" %}Visitor check-ins{% else %}Tickets{% endif %}</a>{% endblock %}

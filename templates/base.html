@@ -1,41 +1,36 @@
 {% load static %}
 <!doctype html>
-<html lang="en">
+<html lang="en"{% if user.is_authenticated %} data-passport-personalized{% endif %}>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#193f32">
-<title>{% block title %}{{ title|default:"Account" }}{% endblock %} · MatchaTrail</title>
+<meta name="theme-color" content="#173d30">
+<title>{% block title %}{{ title|default:"MatchaTrail" }}{% endblock %} · MatchaTrail</title>
+{% include "includes/heritage_favicon.html" %}
 <link rel="stylesheet" href="{% static 'account.css' %}">
+<link rel="stylesheet" href="{% static 'passport.css' %}?v=leather-3">
+{% include "includes/desk_head.html" %}
+<script src="{% static 'journey.js' %}" defer></script>
 </head>
-<body class="{% block body_class %}{% endblock %}">
+<body class="{% if user.is_authenticated %}passport-room{% if user.role == 'owner' %} guestbook-room{% endif %}{% else %}passport-public{% endif %}"{% if user.is_authenticated %} data-passport-interior{% elif request.resolver_match.url_name == "login" %} data-passport-login{% endif %}>
+{% include "includes/heritage_symbols.html" %}
+{% include "includes/desk_environment.html" %}
 <a class="skip-link" href="#main-content">Skip to content</a>
-<header class="site-header">
-<nav class="site-nav" aria-label="Main navigation">
-  <a class="brand" href="{% if user.is_authenticated %}{% url 'dashboard' %}{% else %}{% url 'register' %}{% endif %}">MatchaTrail<span aria-hidden="true">.</span></a>
-  <div class="nav-links">
-  {% with current=request.resolver_match.url_name %}
-  {% if user.is_authenticated %}
-    {% if user.role == 'explorer' %}
-      <a href="{% url 'explorer_dashboard' %}" {% if current == 'explorer_dashboard' %}aria-current="page"{% endif %}>Explorer dashboard</a>
-    {% elif user.role == 'owner' %}
-      <a href="{% url 'owner_dashboard' %}" {% if current == 'owner_dashboard' %}aria-current="page"{% endif %}>Owner dashboard</a>
-    {% endif %}     
-    <a href="{% url 'checkin_list' %}" {% if current == 'checkin_list' or current == 'checkin_create' or current == 'checkin_update' or current == 'checkin_delete' %}aria-current="page"{% endif %}>Check-ins</a>
-    <a href="{% url 'profile' %}" {% if current == 'profile' %}aria-current="page"{% endif %}>My profile</a>
-    <form method="post" action="{% url 'logout' %}" class="logout-form">{% csrf_token %}<button class="button-quiet" type="submit">Log out <span aria-hidden="true">↗</span></button></form>
-  {% else %}
-    <a href="{% url 'login' %}" {% if current == 'login' %}aria-current="page"{% endif %}>Log in</a>
-    <a href="{% url 'register' %}" {% if current == 'register' %}aria-current="page"{% endif %}>Create account</a>
-  {% endif %}
-  {% endwith %}
-  </div>
-</nav>
+{% if user.is_authenticated %}
+<header class="book-room-header">
+  {% include "includes/brand.html" with destination="dashboard" %}
+  {% include "includes/desk_controls.html" %}
+  <span class="holder-caption"><span>{{ user.get_role_display }}</span><strong>{{ user.username }}</strong></span>
 </header>
+{% else %}
+<div class="public-desk-toolbar">{% include "includes/desk_controls.html" %}</div>
+{% endif %}
 <main id="main-content" class="site-main {% block layout %}{% endblock %}" tabindex="-1">
-  {% block messages %}{% for message in messages %}<div class="notice" role="status"><span class="notice-label">{% if "Removed" in message.tags %}Removed{% elif "error" in message.tags %}Error{% else %}Saved{% endif %}</span><p>{{ message }}</p></div>{% endfor %}{% endblock %}
+  {% if user.is_authenticated %}{% include "includes/bookmarks.html" %}{% endif %}
+  {% block messages %}{% include "includes/messages.html" %}{% endblock %}
   {% block content %}{% endblock %}
 </main>
-<footer class="site-footer"><span>MatchaTrail</span><span>For the love of matcha.</span></footer>
+<footer class="site-footer"><span>MatchaTrail</span><span>One sip, one destination.</span></footer>
+{% include "includes/loader.html" %}
 </body>
 </html>
