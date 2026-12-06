@@ -3,15 +3,42 @@ from functools import wraps
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
+from django.core.paginator import Paginator
 from django.db import IntegrityError, transaction
-from django.db.models import Avg, Count
+from django.db.models import Avg, Count, Q
+from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_http_methods
 
 from accounts.models import User
+from matchatrail.database import unique_violation
+from matchatrail.pagination import SpreadPaginator
 
 from .forms import CheckInForm
-from .models import CheckIn
+from .models import Cafe, CheckIn
+
+
+CHECKIN_ORDER = ("-visited_on", "-created_at", "-pk")
+TICKETS_PER_SPREAD = 2
+STAMPS_PER_SPREAD = 16
+
+
+def ticket_spread(checkins, ticket_id):
+    try:
+        pk = int(ticket_id)
+    except (ValueError, OverflowError):
+        raise Http404 from None
+    if not 0 < pk < 2**63:
+        raise Http404
+    ticket = get_object_or_404(
+        checkins.select_related(None).only("pk", "visited_on", "created_at"), pk=pk,
+    )
+    ahead = checkins.filter(
+        Q(visited_on__gt=ticket.visited_on)
+        | Q(visited_on=ticket.visited_on, created_at__gt=ticket.created_at)
+        | Q(visited_on=ticket.visited_on, created_at=ticket.created_at, pk__gt=ticket.pk)
+    ).count()
+    return ahead // TICKETS_PER_SPREAD + 1
 
 
 def explorer_required(view):
@@ -29,17 +56,52 @@ def explorer_required(view):
 @require_http_methods(["GET", "HEAD"])
 def checkin_list(request):
     """Explorers see their own check-ins; Café Owners see check-ins at their own cafés (read-only)."""
-    if request.user.role == User.Role.OWNER:
+    page_number = request.GET.get("page")
+    stamp_view = False
+    selected_cafe = None
+    is_owner = request.user.role == User.Role.OWNER
+    if is_owner:
         checkins = CheckIn.objects.filter(cafe__owner=request.user).select_related("cafe", "user")
+        if "cafe" in request.GET:
+            try:
+                cafe_id = int(request.GET["cafe"])
+            except ValueError:
+                raise Http404 from None
+            if not 0 < cafe_id < 2**63:
+                raise Http404
+            selected_cafe = get_object_or_404(Cafe, owner=request.user, pk=cafe_id)
+            checkins = checkins.filter(cafe=selected_cafe)
         stats = checkins.aggregate(total=Count("id"), average=Avg("rating"))
         template = "checkins/owner_list.html"
     elif request.user.role == User.Role.EXPLORER:
         checkins = CheckIn.objects.filter(user=request.user).select_related("cafe")
         stats = checkins.aggregate(total=Count("id"), cafes=Count("cafe", distinct=True))
         template = "checkins/list.html"
+        stamp_view = request.GET.get("view") == "stamps"
+        if not stamp_view and "ticket" in request.GET:
+            page_number = ticket_spread(checkins, request.GET["ticket"])
     else:
         raise PermissionDenied
-    return render(request, template, {"checkins": checkins, "stats": stats, "title": "Check-ins"})
+    ordered = checkins.order_by(*CHECKIN_ORDER)
+    if is_owner:
+        paginator = SpreadPaginator(ordered, per_page=6, first_size=5)
+    else:
+        paginator = Paginator(ordered, STAMPS_PER_SPREAD if stamp_view else TICKETS_PER_SPREAD)
+    page_obj = paginator.get_page(page_number)
+    records = list(page_obj)
+    left_count = (len(records) + 1) // 2
+    if is_owner and page_obj.number == 1:
+        left_count = min(2, left_count)
+    return render(request, template, {
+        "checkins": records,
+        "left_records": records[:left_count],
+        "right_records": records[left_count:],
+        "page_obj": page_obj,
+        "stamp_view": stamp_view,
+        "selected_cafe": selected_cafe,
+        "stats": stats,
+        "title": "Check-ins",
+    })
 
 
 def _save_checkin(request, form, success_message):
@@ -49,7 +111,10 @@ def _save_checkin(request, form, success_message):
                 form.instance.user = request.user  # always the signed-in user, never client data
                 form.save()
         except IntegrityError as error:
-            if getattr(getattr(error.__cause__, "diag", None), "constraint_name", None) != "checkins_one_per_cafe_per_day":
+            if unique_violation(error) not in {
+                "checkins_one_per_cafe_per_day",
+                "checkins_checkin.user_id, checkins_checkin.cafe_id, checkins_checkin.visited_on",
+            }:
                 raise
             form.add_error(None, "You already checked in at this café on that date.")
         else:

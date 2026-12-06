@@ -1,18 +1,19 @@
 {% extends "entry_base.html" %}
+{% block title %}Passport application{% endblock %}
 {% block messages %}
 {% for message in messages %}
-<div class="notice registration-success" role="status"><div><span class="notice-label">Account created</span><p>{{ message }}</p></div><a class="button" href="{% url 'login' %}">Continue to log in <span aria-hidden="true">→</span></a></div>
+<div class="notice notice-success registration-success" role="status"><div><span class="notice-label">Account created</span><p>{{ message }}</p></div><a class="button" href="{% url 'login' %}">Continue to log in</a></div>
 {% endfor %}
 {% endblock %}
-{% block entry_eyebrow %}Join MatchaTrail{% endblock %}
+{% block entry_eyebrow %}Explorer passport application{% endblock %}
 {% block entry_form %}
-<h1 id="entry-title">Create an<br> Explorer account</h1>
-<p class="intro">Your next chapter starts here.</p>
-<form method="post" action="{% url 'register' %}" class="account-form">
+<h1 id="entry-title">Your journey starts here.</h1>
+<p class="intro">Create an Explorer account to record your matcha café visits.</p>
+<form method="post" action="{% url 'register' %}" class="account-form application-form" data-pending>
   {% csrf_token %}
   <p class="form-note">All fields are required.</p>
   {% include "includes/form_fields.html" %}
-  <button class="button full-width" type="submit">Create account <span aria-hidden="true">→</span></button>
+  <button class="button" type="submit">Issue my passport {% include "includes/icon.html" with icon="arrow" %}</button>
 </form>
-<p class="entry-switch">Already an Explorer? <a href="{% url 'login' %}">Log in</a></p>
+<p class="entry-switch">Already have a passport? <a href="{% url 'login' %}">Log in</a></p>
 {% endblock %}

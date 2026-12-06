@@ -1,15 +1,26 @@
-{% extends "base.html" %}
-{% block content %}
-<div class="page-heading"><div><p class="eyebrow">Café Owner / Workspace</p><h1>Your café, at a glance.</h1><p class="intro">Welcome, {{ user.first_name|default:user.username }}. Make yourself at home.</p></div><a class="button secondary" href="{% url 'profile' %}">Edit owner profile <span aria-hidden="true">↗</span></a></div>
-<div class="owner-workspace">
-  <section class="listing-section" id="business" aria-labelledby="business-title">
-    <div class="section-heading"><p class="eyebrow">Your listing</p><h2 id="business-title">Your café business</h2></div>
-    {% if cafes %}<ul class="owner-cafes">{% for cafe in cafes %}<li><h3>{{ cafe.name }}</h3><p class="muted">{{ cafe.address }}, {{ cafe.city }}</p><p>{{ cafe.checkin_count }} check-in{{ cafe.checkin_count|pluralize }}{% if cafe.avg_rating %} · average {{ cafe.avg_rating|floatformat:1 }}/5{% endif %}</p></li>{% endfor %}</ul><a class="text-link" href="{% url 'checkin_list' %}">See visitor check-ins <span aria-hidden="true">→</span></a>{% else %}<div class="listing-empty"><span class="listing-symbol" aria-hidden="true">☷</span><h3>Your café's story starts here.</h3><p>No café is linked to your account yet. Once one is assigned, its check-ins will show up here.</p></div>{% endif %}
-  </section>
-  <aside class="owner-contact" aria-labelledby="contact-title">
-    <p class="eyebrow">Account contact</p><h2 id="contact-title">Behind the café.</h2>
-    <dl class="contact-details"><dt>Owner</dt><dd>{{ user.get_full_name|default:user.username }}</dd><dt>Email</dt><dd>{{ user.email }}</dd><dt>Contact number</dt><dd>{{ user.contact_number|default:"Not added yet" }}</dd></dl>
-    <a class="text-link" href="{% url 'profile' %}">Update contact details <span aria-hidden="true">→</span></a>
-  </aside>
-</div>
+{% extends "passport_base.html" %}
+{% block title %}Café Guestbook Overview{% endblock %}
+{% block book_class %}owner-ledger-book{% endblock %}
+{% block left_page %}
+<header class="folio-heading collection-heading"><p class="eyebrow">Café Owner · Overview</p><h1>Your café guestbook</h1>{% if page_obj.number == 1 %}<p class="intro">Welcome, {{ user.first_name|default:user.username }}.</p>{% endif %}</header>
+{% if page_obj.number == 1 %}
+<p class="muted performance-scope">MatchaTrail check-in statistics only. Sales and in-person foot traffic are outside these totals.</p>
+<dl class="ledger-summary performance-summary" aria-label="MatchaTrail totals across your cafés">
+  <div><dt>Owned cafés</dt><dd>{{ stats.cafes }}</dd></div>
+  <div><dt>Visitor check-ins</dt><dd>{{ stats.visits }}</dd></div>
+  <div><dt>Average rating</dt><dd>{% if stats.average is not None %}{{ stats.average|floatformat:1 }}/5{% else %}Not yet rated{% endif %}</dd></div>
+  <div><dt>Unique visitors</dt><dd>{{ stats.visitors }}</dd></div>
+</dl>
+<details class="owner-contact"><summary>Behind the café · Contact details</summary>
+<dl class="identity-details"><div><dt>Owner</dt><dd>{{ user.get_full_name|default:user.username }}</dd></div><div><dt>Email</dt><dd>{{ user.email }}</dd></div><div><dt>Contact number</dt><dd>{{ user.contact_number|default:"Not added yet" }}</dd></div></dl>
+<a class="text-link" href="{% url 'profile' %}">Update contact details {% include "includes/icon.html" with icon="arrow" %}</a>
+</details>
+{% endif %}
+{% if left_cafes %}{% include "includes/cafe_rows.html" with cafe_records=left_cafes %}{% endif %}
 {% endblock %}
+{% block right_page %}
+<p class="eyebrow">Destination ledger</p><h2>Your destinations</h2>
+{% if right_cafes %}{% include "includes/cafe_rows.html" with cafe_records=right_cafes %}
+{% elif not left_cafes %}<div class="inline-empty"><h3>No café is linked yet.</h3><p>Once a café is assigned, its check-ins will appear here.</p></div>{% endif %}
+{% endblock %}
+{% block right_footer %}<a class="text-link" href="{% url 'checkin_list' %}">Visitor check-ins {% include "includes/icon.html" with icon="arrow" %}</a>{% endblock %}

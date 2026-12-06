@@ -1,0 +1,9 @@
+{% load static %}
+<div class="passport-art{% if open_passport %} passport-art-open{% endif %}" aria-hidden="true">
+  <div class="passport-book">
+    <span class="book-title">MatchaTrail</span>
+    {% include "includes/heritage_seal.html" with width=300 height=230 treatment="cover-brand-mark" only %}
+    <span class="book-subtitle">Matcha Passport</span>
+  </div>
+  <div class="passport-paper"><span>MatchaTrail</span><span class="paper-lines"></span><span>One sip, one destination.</span></div>
+</div>

@@ -1,0 +1,13 @@
+{% load static %}
+<div class="desk-controls" role="group" aria-label="Desk environment">
+  <span class="desk-lamp-layer">
+    <button class="desk-lamp-control" type="button" data-desk-lamp aria-label="Desk lamp" aria-pressed="false" title="Turn on desk lamp" hidden>
+      <img src="{% static 'desk/brass-lamp.svg' %}" alt="" width="238" height="236">
+      <span class="desk-control-label" aria-hidden="true">Lamp</span>
+    </button>
+  </span>
+  <button class="desk-motion-control" type="button" data-desk-motion aria-label="Ambient motion" aria-pressed="true" title="Pause ambient motion" hidden>
+    <svg viewBox="0 0 24 24" class="icon" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 8c4 0 5-4 7-4a2 2 0 1 1 0 4H3m1 4h13a2 2 0 0 1 0 4h-3m-9 0h4c3 0 3 4 0 4" stroke-linecap="round"/></svg>
+    <span class="desk-control-label" aria-hidden="true">Motion</span>
+  </button>
+</div>

@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block layout %}passport-workspace{% endblock %}
+{% block messages %}{% endblock %}
+{% block content %}
+<div class="open-book {% block book_class %}{% endblock %}">
+  <div class="book-pages">
+    <div class="book-page book-left">
+      <div class="folio-top"><span>MatchaTrail</span><span>{% if user.role == "owner" %}Café Guestbook{% else %}Matcha Passport{% endif %}</span></div>
+      <div class="folio-content" role="region" aria-label="Left passport page" tabindex="0">
+        {% include "includes/messages.html" %}
+        {% block left_page %}{% endblock %}
+      </div>
+      <div class="folio-bottom"><span class="folio-number" aria-hidden="true">{% if page_obj.paginator %}{% widthratio page_obj.number 1 2 as right_number %}{{ right_number|add:"-1"|stringformat:"02d" }}{% else %}{% block left_number %}01{% endblock %}{% endif %}</span>{% block left_footer %}{% endblock %}</div>
+    </div>
+    <div class="book-page book-right">
+      {% include "includes/page_emblem.html" %}
+      <div class="folio-top"><span>One sip, one destination.</span>{% include "includes/icon.html" with icon="leaf" %}</div>
+      <div class="folio-content" role="region" aria-label="Right passport page" tabindex="0">{% block right_page %}{% endblock %}</div>
+      <div class="folio-bottom">{% block right_footer %}{% endblock %}<span class="folio-number" aria-hidden="true">{% if page_obj.paginator %}{% widthratio page_obj.number 1 2 as right_number %}{{ right_number|add:0|stringformat:"02d" }}{% else %}{% block right_number %}02{% endblock %}{% endif %}</span></div>
+    </div>
+  </div>
+  <div class="spread-rail">{% if page_obj.paginator %}{% include "includes/spread_controls.html" %}{% endif %}</div>
+  {% include "includes/opening-cover.html" %}
+</div>
+{% endblock %}

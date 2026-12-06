@@ -1,0 +1,26 @@
+<ul class="owner-cafes folio-section">
+  {% for cafe in cafe_records %}
+  <li>
+    <details class="cafe-entry" name="owner-cafe-{{ page_obj.number }}">
+      <summary>
+        <span class="ticket-icon">{% include "includes/icon.html" with icon="pin" %}</span>
+        <span class="cafe-entry-heading">
+          <strong>{{ cafe.name }}</strong>
+          <span class="muted">{{ cafe.address }}, {{ cafe.city }}</span>
+          <span class="cafe-entry-stats">{{ cafe.checkin_count }} visitor check-in{{ cafe.checkin_count|pluralize }} · {% if cafe.avg_rating is not None %}{{ cafe.avg_rating|floatformat:1 }}/5 average{% else %}Not yet rated{% endif %}</span>
+        </span>
+        <span class="cafe-entry-marker" aria-hidden="true"></span>
+      </summary>
+      <div class="cafe-entry-details">
+        {% if cafe.description %}<p>{{ cafe.description }}</p>{% endif %}
+        <dl>
+          <div><dt>Price range</dt><dd>{{ cafe.get_price_range_display }}</dd></div>
+          <div><dt>Unique visitors</dt><dd>{{ cafe.unique_visitors }}</dd></div>
+        </dl>
+        <a class="text-link" href="{% url 'checkin_list' %}?cafe={{ cafe.pk }}">View Visitor Check-ins {% include "includes/icon.html" with icon="arrow" %}</a>
+        {% include "includes/cafe_insights.html" %}
+      </div>
+    </details>
+  </li>
+  {% endfor %}
+</ul>

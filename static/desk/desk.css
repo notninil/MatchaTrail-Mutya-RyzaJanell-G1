@@ -1,0 +1,302 @@
+/* The fixed desk is behind the application and outside the passport's layout. */
+:root {
+  --desk-duration: 650ms;
+  --desk-ink: #372c1c;
+  --desk-quiet: #302517;
+  --desk-panel: #f4e6ca;
+  --desk-panel-line: #a3845b;
+  --desk-contact: drop-shadow(-3px 5px 4px rgb(66 39 18 / 49%)) drop-shadow(-12px 16px 17px rgb(75 48 24 / 20%));
+  --desk-metal-light: brightness(1);
+  /* Keep the edge objects clear of the existing centered workspace. */
+  --desk-gutter: calc(max(0px, (100vw - 1500px) / 2) + clamp(1.25rem, 4vw, 3.75rem));
+  --desk-edge: calc(var(--desk-gutter) - 12px);
+  --desk-lamp-size: clamp(330px, 22vw, 585px);
+  --desk-lamp-exposed: min(var(--desk-edge), calc(var(--desk-lamp-size) * .69));
+  --desk-lamp-top: calc(var(--desk-lamp-size) * -.18);
+}
+:root[data-desk-theme="night"] {
+  --desk-ink: #faeccb;
+  --desk-quiet: #f1dbab;
+  --desk-panel: #3f2e22;
+  --desk-panel-line: #ad8451;
+  --desk-contact: drop-shadow(-5px 9px 4px rgb(12 8 6 / 57%)) drop-shadow(-17px 23px 18px rgb(13 8 5 / 45%));
+  --desk-metal-light: brightness(1.2) saturate(1.08);
+}
+body.passport-room, body.passport-public {
+  isolation: isolate;
+  background: #bf9661;
+}
+html[data-desk-theme="night"] body:is(.passport-room, .passport-public) { background: #38271d; }
+.desk-scene {
+  --lamp-x: 92%;
+  --lamp-y: 6%;
+  position: fixed;
+  z-index: -1;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at 74% 12%, transparent 29%, rgb(77 45 28 / 33%) 100%),
+    url("oak-grain.svg") center / cover no-repeat,
+    linear-gradient(245deg, #e8c398, #cda277 46%, #a27253);
+}
+.desk-sunlight, .desk-lamp-light { position: absolute; inset: 0; }
+.desk-sunlight {
+  background:
+    linear-gradient(65deg, transparent 63%, rgb(105 70 32 / 11%) 63.8% 64.5%, transparent 65.3% 76%, rgb(105 70 32 / 9%) 76.7% 77.5%, transparent 78.2%),
+    linear-gradient(157deg, transparent 28%, rgb(105 70 32 / 9%) 28.6% 29.4%, transparent 30%),
+    radial-gradient(ellipse at 91% -11%, rgb(255 236 196 / 62%) 0%, transparent 62%);
+  mask-image: linear-gradient(224deg, black 0%, black 14%, transparent 69%);
+}
+.desk-lamp-light {
+  opacity: 0;
+  background:
+    radial-gradient(ellipse at var(--lamp-x) var(--lamp-y), rgb(255 208 119 / 92%) 0%, rgb(202 121 43 / 40%) 17%, transparent 58%),
+    url("oak-grain.svg") center / cover no-repeat,
+    linear-gradient(145deg, #463023, #553a29 47%, #251b16);
+}
+[data-desk-theme="night"] .desk-lamp-light { opacity: 1; }
+[data-desk-theme="night"] .desk-sunlight { opacity: 0; }
+.desk-prop {
+  display: none;
+  position: absolute;
+  height: auto;
+  filter: var(--desk-contact);
+}
+.desk-prop img, .desk-prop svg { display: block; width: 100%; height: auto; }
+.desk-matcha-motion { position: absolute; inset: 0; overflow: visible; }
+
+.desk-controls { display: flex; align-items: center; gap: .42rem; flex: 0 0 auto; }
+.desk-lamp-layer { display: contents; }
+.book-room-header .desk-controls { margin-inline-start: auto; }
+.public-desk-toolbar { position: relative; z-index: 4; }
+.public-desk-toolbar .desk-controls { position: absolute; top: .6rem; right: 1.1rem; }
+.desk-controls button {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .3rem;
+  height: 42px;
+  min-width: 44px;
+  padding: 0 .6rem;
+  border: 1px solid var(--desk-panel-line);
+  border-radius: 7px;
+  background: var(--desk-panel);
+  color: var(--desk-ink);
+  font: 750 .76rem/1 var(--sans);
+}
+.desk-controls button:hover { box-shadow: 0 2px 8px rgb(40 26 13 / 28%); }
+.desk-controls button:focus-visible { outline: 3px solid #173d30; box-shadow: 0 0 0 4px #f9e7a8; outline-offset: 3px; }
+.desk-controls button:disabled { cursor: default; }
+.desk-controls button[aria-pressed="false"].desk-motion-control { border-style: dashed; }
+.desk-controls button[aria-pressed="true"].desk-lamp-control { border-color: #d6a25f; }
+.desk-lamp-control img { height: 26px; width: 26px; flex: none; }
+.desk-lamp-control img { filter: var(--desk-metal-light); }
+.desk-motion-control .icon { width: 1rem; height: 1rem; }
+.book-room-header .brand, .book-room-header .holder-caption strong, .site-footer { color: var(--desk-ink); }
+.book-room-header .holder-caption span { color: var(--desk-quiet); }
+.passport-public .site-footer { max-width: 46rem; }
+
+/* Local palette changes model lamplight on paper; controls keep a light reading surface. */
+[data-desk-theme="night"] .passport-room {
+  --page-left: #f0dfba;
+  --page-right: #ead8b0;
+  --page-line: #bba57a;
+}
+[data-desk-theme="night"] .book-left {
+  background-image: var(--page-texture), linear-gradient(90deg, transparent 82%, #c4a876 100%);
+  background-color: var(--page-left);
+}
+[data-desk-theme="night"] .book-right {
+  background-image: var(--page-texture), linear-gradient(270deg, transparent 84%, #d2b98a 100%);
+  background-color: var(--page-right);
+}
+[data-desk-theme="night"] .folio-top, [data-desk-theme="night"] .folio-bottom { color: #4f4733; }
+[data-desk-theme="night"] .open-book { box-shadow: inset 0 0 0 4px rgb(255 206 124 / 6%), 0 5px 0 var(--passport-leather-edge), -12px 26px 38px rgb(14 9 6 / 53%); }
+[data-desk-theme="night"] .cover-surface { box-shadow: inset 8px 0 12px var(--passport-leather-edge), inset -2px 0 2px #9b8151, 0 4px 0 #917449, 3px 7px 0 #e9c892, 3px 9px 0 #a48a57, 3px 12px 0 #d9ba85, 3px 15px 0 var(--passport-dark); }
+[data-desk-theme="night"] .passport-application, [data-desk-theme="night"] .error-folio { background-color: #ead8b0; background-image: var(--page-texture); }
+[data-desk-theme="night"] .ticket-book .boarding-pass, [data-desk-theme="night"] .book-page .visitor-ticket { background-color: #f3e5c6; border-color: #c7af84; }
+[data-desk-theme="night"] .book-page :is(.form-field input:not([type="radio"]), .form-field select, .form-field textarea) { background: #f9edcf; border-color: #93815c; }
+[data-desk-theme="night"] .cover-form :is(input, .password-toggle) { background-color: var(--passport-ink); border-color: #b19766; }
+[data-desk-theme="night"] .bookmark:not([aria-current]) { border-color: #806845; }
+[data-desk-theme="night"] .bookmark-overview:not([aria-current]) { background: #bac697; }
+[data-desk-theme="night"] .bookmark-stamps:not([aria-current]) { background: #b2c6bf; }
+[data-desk-theme="night"] .bookmark-tickets:not([aria-current]) { background: #d6b586; }
+[data-desk-theme="night"] .bookmark-profile:not([aria-current]) { background: #c5b3be; }
+[data-desk-theme="night"] .bookmark-logout { background: #e0c6a0; }
+[data-desk-theme="night"] :is(.desk-books,.desk-plant,.desk-pen) { filter: brightness(.69) saturate(.84) var(--desk-contact); }
+[data-desk-theme="night"] .desk-matcha { filter: brightness(1.04) saturate(.93) var(--desk-contact); }
+[data-desk-theme="night"] .desk-pastry { filter: brightness(.79) saturate(.91) var(--desk-contact); }
+[data-desk-theme="night"] .desk-tea-tools { filter: brightness(.94) saturate(.86) var(--desk-contact); }
+[data-desk-theme="night"] .desk-note { filter: brightness(.74) saturate(.8) var(--desk-contact); }
+
+.desk-interactive :is(.desk-lamp-light, .desk-sunlight) { transition: opacity var(--desk-duration) ease-in-out; }
+.desk-interactive :is(.desk-prop, .desk-lamp-control img) { transition: filter var(--desk-duration) ease-in-out, transform .18s ease; }
+.desk-interactive :is(.book-page, .passport-application, .error-folio, .desk-controls button) {
+  transition: background-color var(--desk-duration) ease-in-out, border-color var(--desk-duration) ease-in-out;
+}
+.desk-leaf-motion {
+  transform-origin: 138px 138px;
+  animation: desk-leaf-sway 6.7s ease-in-out infinite alternate;
+}
+.desk-leaf-1 .desk-leaf-motion { animation-duration: 7.9s; animation-delay: -2s; }
+.desk-leaf-2 .desk-leaf-motion { animation-duration: 8.5s; animation-delay: -4.1s; }
+.desk-leaf-3 .desk-leaf-motion { animation-duration: 6.2s; animation-delay: -3s; }
+.desk-steam { transform-origin: 105px 94px; opacity: .25; animation: desk-steam-rise 5.5s ease-in-out infinite; }
+.desk-steam-second { animation-duration: 6.9s; animation-delay: -2.8s; }
+.desk-tea-ripple { transform-origin: 105px 101px; opacity: .45; animation: desk-tea-ring 5.1s ease-out infinite; }
+@keyframes desk-leaf-sway { from { transform: rotate(-2deg); } to { transform: rotate(3deg); } }
+@keyframes desk-steam-rise {
+  0%, 100% { transform: translate(0, 5px) scale(.85); opacity: .12; }
+  47% { transform: translate(2px, -7px) scale(1.04); opacity: .57; }
+}
+@keyframes desk-tea-ring { from { transform: scale(.58); opacity: .53; } to { transform: scale(1.66); opacity: .06; } }
+[data-desk-motion="paused"] :is(.desk-leaf-motion, .desk-steam, .desk-tea-ripple) { animation-play-state: paused; }
+
+/* Expose only the part of each object that fits outside the passport. */
+@media (min-width: 1280px) and (max-width: 1499px) {
+  .desk-plant {
+    display: block;
+    width: 270px;
+    top: -70px;
+    left: calc(var(--desk-edge) - 270px);
+  }
+  .desk-matcha {
+    display: block;
+    width: 244px;
+    top: 42%;
+    right: calc(var(--desk-edge) - 244px);
+  }
+}
+@media (min-width: 1500px) {
+  .desk-plant {
+    --size: clamp(312px, 21vw, 525px);
+    display: block;
+    width: var(--size);
+    top: calc(var(--size) * -.25);
+    left: calc(min(var(--desk-edge), var(--size) * .64) - var(--size));
+  }
+  .desk-books {
+    --size: clamp(292px, 20vw, 490px);
+    display: block;
+    width: var(--size);
+    top: 32%;
+    left: calc(min(var(--desk-edge), var(--size) * .69) - var(--size));
+  }
+  .desk-matcha {
+    --size: clamp(273px, 19vw, 465px);
+    display: block;
+    width: var(--size);
+    top: 36%;
+    right: calc(min(var(--desk-edge), var(--size) * .69) - var(--size));
+  }
+}
+@media (min-width: 1700px) {
+  .public-desk-toolbar .desk-controls { right: calc(var(--desk-gutter) + .9rem); }
+  .desk-scene {
+    --lamp-x: calc(100% - var(--desk-lamp-exposed) + var(--desk-lamp-size) * .46);
+    --lamp-y: calc(var(--desk-lamp-top) + var(--desk-lamp-size) * .42);
+  }
+  .desk-pen {
+    --size: clamp(243px, 17vw, 418px);
+    display: block;
+    width: var(--size);
+    bottom: calc(var(--size) * -.16);
+    left: calc(min(var(--desk-edge), var(--size) * .87) - var(--size));
+  }
+  .desk-pastry {
+    --size: clamp(321px, 22.4vw, 552px);
+    display: block;
+    width: var(--size);
+    bottom: calc(var(--size) * -.23);
+    right: calc(min(var(--desk-edge), var(--size) * .66) - var(--size));
+  }
+  .desk-lamp-layer {
+    display: block;
+    position: fixed;
+    z-index: 5;
+    inset: 0;
+    overflow: clip;
+    pointer-events: none;
+  }
+  .desk-controls .desk-lamp-control {
+    position: absolute;
+    top: var(--desk-lamp-top);
+    right: calc(var(--desk-lamp-exposed) - var(--desk-lamp-size));
+    width: var(--desk-lamp-size);
+    height: var(--desk-lamp-size);
+    padding: 0;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+    pointer-events: auto;
+  }
+  .desk-controls .desk-lamp-control:is(:hover, :focus-visible) { box-shadow: none; }
+  .desk-controls .desk-lamp-control:focus-visible { outline: none; }
+  .desk-lamp-control:focus-visible .desk-control-label {
+    outline: 3px solid #f9e7a8;
+    box-shadow: 0 0 0 5px #173d30;
+  }
+  .desk-controls .desk-lamp-control img {
+    width: 100%;
+    height: 100%;
+    filter: var(--desk-metal-light) var(--desk-contact);
+  }
+  .desk-lamp-control .desk-control-label {
+    position: absolute;
+    left: min(calc(var(--desk-lamp-exposed) - 1.5rem), calc(var(--desk-lamp-size) * .46));
+    bottom: 13%;
+    transform: translateX(-50%);
+  }
+}
+@media (min-width: 1800px) and (min-height: 980px) {
+  .desk-tea-tools {
+    --size: min(242px, calc(var(--desk-edge) + 18px));
+    display: block;
+    width: var(--size);
+    top: 66%;
+    right: calc(min(var(--desk-edge), var(--size) - 12px) - var(--size));
+  }
+  .desk-note {
+    --size: 155px;
+    display: block;
+    width: var(--size);
+    bottom: 17.2%;
+    left: max(-25px, calc(var(--desk-edge) - 10.75rem));
+  }
+}
+.desk-lamp-control .desk-control-label { padding: .26rem .35rem; border-radius: 5px; color: var(--desk-ink); background: var(--desk-panel); }
+.desk-lamp-control:hover img { transform: translateY(-2px); }
+.desk-lamp-control::after {
+  content: "";
+  pointer-events: none;
+  position: absolute;
+  width: 56%;
+  height: 47%;
+  left: 17%;
+  top: 19%;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, rgb(255 222 140 / 54%), transparent 71%);
+  opacity: 0;
+  transition: opacity var(--desk-duration) ease-in-out;
+}
+[data-desk-theme="night"] .desk-lamp-control::after { opacity: 1; }
+@media (max-width: 1199px) {
+  .public-desk-toolbar { min-height: 51px; }
+  .public-desk-toolbar .desk-controls { right: 1rem; }
+  .passport-public :is(.closed-stage, .application-stage) { padding-top: .8rem; }
+}
+@media (max-width: 1499px) {
+  .desk-motion-control { display: none; }
+}
+@media (max-width: 540px) {
+  .book-room-header .holder-caption { display: none; }
+  .desk-controls button { padding: 0 .37rem; }
+  .desk-controls .desk-control-label { padding-inline: .12rem; }
+  .desk-controls .desk-lamp-control img { width: 21px; height: 21px; }
+  .public-desk-toolbar .desk-controls { top: .4rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .desk-scene :is(.desk-leaf-motion, .desk-steam, .desk-tea-ripple) { animation: none; }
+}
