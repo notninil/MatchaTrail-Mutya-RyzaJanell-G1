@@ -17,6 +17,10 @@ class SpreadPaginator(Paginator):
     def offset(self, number):
         return 0 if number == 1 else self.first_size + (number - 2) * self.per_page
 
+    def number_for_index(self, index):
+        """Return the spread containing a zero-based position in the collection."""
+        return 1 if index < self.first_size else 2 + (index - self.first_size) // self.per_page
+
     def page(self, number):
         number = self.validate_number(number)
         start = self.offset(number)
