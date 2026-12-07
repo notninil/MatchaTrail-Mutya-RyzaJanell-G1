@@ -441,14 +441,14 @@ class CheckInTests(TestCase):
     @override_settings(DEBUG=False)
     def test_unexpected_integrity_error_rolls_back_and_renders_custom_500(self):
         before = self.checkin_snapshot()
-        save = CheckInForm.save
+        from .visit_writes import synchronize_visit
 
-        def save_then_fail(form):
-            visit = save(form)
-            CheckIn.objects.filter(pk=visit.pk).update(rating=6)
+        def fail_after_synchronization(visit, using):
+            synchronize_visit(visit, using)
+            CheckIn.objects.using(using).filter(pk=visit.pk).update(rating=6)
 
         self.client.raise_request_exception = False
-        with patch.object(CheckInForm, "save", save_then_fail):
+        with patch("checkins.visit_writes.synchronize_visit", fail_after_synchronization):
             response = self.client.post(self.create_url, self.data)
         self.assertContains(response, "Something went wrong.", status_code=500)
         self.assertTemplateUsed(response, "500.html")

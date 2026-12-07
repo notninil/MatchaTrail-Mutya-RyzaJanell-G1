@@ -6,12 +6,14 @@ from django.core.exceptions import ImproperlyConfigured
 from dotenv import load_dotenv
 
 from .database import POSTGRES_ENV_NAMES, database_config
+from .maintenance import maintenance_enabled
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 process_postgres = {name: os.environ[name] for name in POSTGRES_ENV_NAMES if name in os.environ}
 on_render = os.getenv("RENDER", "").lower() == "true" or bool(os.getenv("RENDER_EXTERNAL_HOSTNAME"))
 render_secret_key = os.getenv("DJANGO_SECRET_KEY", "") if on_render else ""
 load_dotenv(BASE_DIR / ".env", override=False)
+MAINTENANCE_MODE = maintenance_enabled(os.getenv("DJANGO_MAINTENANCE_MODE", "0"))
 if on_render and (
     # Render's Blueprint generator encodes 32 random bytes as 44 base64 characters.
     (len(render_secret_key.strip()) < 50 and not re.fullmatch(r"[A-Za-z0-9+/]{43}=", render_secret_key))
@@ -50,6 +52,7 @@ INSTALLED_APPS = [
 ]
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
+    "matchatrail.maintenance.MaintenanceMiddleware",
     "whitenoise.middleware.WhiteNoiseMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",

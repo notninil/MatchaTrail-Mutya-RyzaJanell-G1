@@ -1,13 +1,13 @@
 from functools import wraps
-
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
 from django.core.paginator import Paginator
-from django.db import IntegrityError, transaction
-from django.db.models import Avg, Count, Q
+from django.db import IntegrityError
+from django.db.models import Avg, Count, Exists, OuterRef, Q
 from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 from django.views.decorators.http import require_http_methods
 
 from accounts.models import User
@@ -15,7 +15,9 @@ from matchatrail.database import unique_violation
 from matchatrail.pagination import SpreadPaginator
 
 from .forms import CheckInForm
-from .models import Cafe, CheckIn
+from .models import Cafe, CheckIn, Favorite
+from .visit_reads import visit_drift, visit_rating, warn_if_visit_drift, with_visit_details
+from .visit_writes import save_visit
 
 
 CHECKIN_ORDER = ("-visited_on", "-created_at", "-pk")
@@ -71,17 +73,28 @@ def checkin_list(request):
                 raise Http404
             selected_cafe = get_object_or_404(Cafe, owner=request.user, pk=cafe_id)
             checkins = checkins.filter(cafe=selected_cafe)
-        stats = checkins.aggregate(total=Count("id"), average=Avg("rating"))
+        stats = checkins.aggregate(
+            total=Count("id"), average=Avg(visit_rating()), drift=Count("id", filter=visit_drift()),
+        )
         template = "checkins/owner_list.html"
     elif request.user.role == User.Role.EXPLORER:
         checkins = CheckIn.objects.filter(user=request.user).select_related("cafe")
-        stats = checkins.aggregate(total=Count("id"), cafes=Count("cafe", distinct=True))
+        stats = checkins.aggregate(
+            total=Count("id"), cafes=Count("cafe", distinct=True), drift=Count("id", filter=visit_drift()),
+        )
         template = "checkins/list.html"
         stamp_view = request.GET.get("view") == "stamps"
         if not stamp_view and "ticket" in request.GET:
             page_number = ticket_spread(checkins, request.GET["ticket"])
     else:
         raise PermissionDenied
+    warn_if_visit_drift(stats.pop("drift"))
+    if not stamp_view:
+        checkins = with_visit_details(checkins)
+    if not is_owner and not stamp_view:
+        checkins = checkins.annotate(cafe_saved=Exists(
+            Favorite.objects.filter(user=request.user, cafe_id=OuterRef("cafe_id")),
+        ))
     ordered = checkins.order_by(*CHECKIN_ORDER)
     if is_owner:
         paginator = SpreadPaginator(ordered, per_page=6, first_size=5)
@@ -107,9 +120,9 @@ def checkin_list(request):
 def _save_checkin(request, form, success_message):
     if form.is_valid():
         try:
-            with transaction.atomic():
-                form.instance.user = request.user  # always the signed-in user, never client data
-                form.save()
+            visit = form.save(commit=False)
+            visit.user = request.user
+            save_visit(visit)
         except IntegrityError as error:
             if unique_violation(error) not in {
                 "checkins_one_per_cafe_per_day",
@@ -135,8 +148,14 @@ def checkin_create(request):
 @explorer_required
 @require_http_methods(["GET", "POST"])
 def checkin_update(request, pk):
-    checkin = get_object_or_404(CheckIn, pk=pk, user=request.user)  # others' records are a 404
-    form = CheckInForm(request.POST if request.method == "POST" else None, instance=checkin, user=request.user)
+    if request.method == "POST":
+        checkin = get_object_or_404(CheckIn, pk=pk, user=request.user)
+        form = CheckInForm(request.POST, instance=checkin, user=request.user)
+    else:
+        checkin = get_display_checkin(request.user, pk)
+        form = CheckInForm(instance=checkin, user=request.user, initial={
+            "drink_name": checkin.visit_drink, "rating": checkin.visit_rating, "notes": checkin.visit_notes,
+        })
     if request.method == "POST" and _save_checkin(request, form, "Your check-in was updated."):
         return redirect("checkin_list")
     return render(request, "checkins/form.html",
@@ -146,9 +165,53 @@ def checkin_update(request, pk):
 @explorer_required
 @require_http_methods(["GET", "POST"])
 def checkin_delete(request, pk):
-    checkin = get_object_or_404(CheckIn, pk=pk, user=request.user)
     if request.method == "POST":
+        checkin = get_object_or_404(CheckIn, pk=pk, user=request.user)
         checkin.delete()
         messages.success(request, "The check-in was removed from your passport.", extra_tags="Removed")
         return redirect("checkin_list")
+    checkin = get_display_checkin(request.user, pk)
     return render(request, "checkins/confirm_delete.html", {"checkin": checkin, "title": "Delete check-in"})
+
+
+def get_display_checkin(user, pk):
+    visits = with_visit_details(CheckIn.objects.filter(user=user)).select_related("cafe")
+    checkin = get_object_or_404(visits.annotate(has_visit_drift=visit_drift()), pk=pk)
+    warn_if_visit_drift(int(checkin.has_visit_drift))
+    return checkin
+
+
+@explorer_required
+@require_http_methods(["POST"])
+def save_favorite(request, cafe_id):
+    if not 0 < cafe_id < 2**63:
+        raise Http404
+    cafe = get_object_or_404(
+        Cafe.objects.filter(checkins__user=request.user).distinct(), pk=cafe_id,
+    )
+    _, created = Favorite.objects.get_or_create(user=request.user, cafe=cafe)
+    if created:
+        messages.success(request, "Café saved.")
+    return favorite_return(request)
+
+
+@explorer_required
+@require_http_methods(["POST"])
+def remove_favorite(request, cafe_id):
+    if not 0 < cafe_id < 2**63:
+        raise Http404
+    deleted, _ = Favorite.objects.filter(user=request.user, cafe_id=cafe_id).delete()
+    if deleted:
+        messages.success(request, "Café removed from Saved cafés.")
+    return favorite_return(request)
+
+
+def favorite_return(request):
+    from urllib.parse import urlencode
+
+    page = request.POST.get("page", "1")
+    if not page.isascii() or not page.isdecimal() or len(page) > 10 or int(page) < 1:
+        page = "1"
+    if request.POST.get("source") == "overview":
+        return redirect(reverse("explorer_dashboard") + "?" + urlencode({"saved_page": page}) + "#saved-cafes")
+    return redirect(reverse("checkin_list") + "?" + urlencode({"page": page}))

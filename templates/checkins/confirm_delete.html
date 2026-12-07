@@ -7,6 +7,6 @@
 {% endblock %}
 {% block right_page %}
 <h2>{{ checkin.cafe.name }}</h2>
-<dl class="identity-details"><div><dt>Matcha order</dt><dd>{{ checkin.drink_name }}</dd></div><div><dt>Visit date</dt><dd><time datetime="{{ checkin.visited_on|date:'Y-m-d' }}">{{ checkin.visited_on|date:"d M Y" }}</time></dd></div><div><dt>Rating</dt><dd>{{ checkin.rating }}/5</dd></div></dl>
+<dl class="identity-details"><div><dt>Matcha order</dt><dd>{{ checkin.visit_drink }}</dd></div><div><dt>Visit date</dt><dd><time datetime="{{ checkin.visited_on|date:'Y-m-d' }}">{{ checkin.visited_on|date:"d M Y" }}</time></dd></div><div><dt>Rating</dt><dd>{{ checkin.visit_rating }}/5</dd></div></dl>
 <form method="post" class="actions folio-section" data-pending>{% csrf_token %}<a class="button secondary" href="{% url 'checkin_list' %}">Cancel · Keep it</a><button class="button danger" type="submit">Delete check-in</button></form>
 {% endblock %}
