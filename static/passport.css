@@ -313,38 +313,71 @@
 }
 .recent-stamps { margin: 1.1rem 0; }
 .destination-stamp {
-  --stamp-ink: #315768;
-  --stamp-paper: #e5eeea;
-  --stamp-ring: var(--blue-stamp);
-  --stamp-tilt: -4deg;
+  --stamp-ink: #385b70;
+  --stamp-tilt: -1.4deg;
+  --stamp-cap: 1fr;
+  position: relative;
+  isolation: isolate;
   min-width: 0;
-  min-height: 126px;
+  min-height: 8.15rem;
   display: grid;
-  justify-items: center;
-  align-content: center;
-  gap: .22rem;
-  padding: .57rem .52rem;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: var(--stamp-cap) 7fr var(--stamp-cap);
+  padding: .55rem 19%;
   text-align: center;
   text-decoration: none;
   color: var(--stamp-ink);
-  border: 4px double var(--stamp-ring);
-  background: var(--page-texture) 0 0 / 4px 4px, var(--stamp-paper);
   transform: rotate(var(--stamp-tilt));
-  transition: transform .18s ease, box-shadow .18s ease;
+  transition: transform .18s ease;
 }
-.destination-stamp:hover, .destination-stamp:focus-visible { transform: rotate(0) translateY(-2px); box-shadow: 0 7px 11px rgb(73 50 24 / 17%); }
-.destination-stamp strong { font: 400 clamp(1.24rem, 2vw, 1.8rem)/1.06 var(--serif); }
-.destination-stamp .icon { width: 1.4rem; height: 1.4rem; }
+.destination-stamp:hover, .destination-stamp:focus-visible { transform: rotate(0); }
+.stamp-content {
+  grid-row: 2;
+  align-self: center;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  gap: .14rem;
+  min-width: 0;
+}
+.destination-stamp .stamp-border {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  stroke: currentColor;
+  fill: none;
+}
+.destination-stamp .stamp-outer-line {
+  stroke-width: 2;
+  stroke-dasharray: 91 1 27 .7 49 1.2;
+  fill: color-mix(in srgb, currentColor 4%, transparent);
+}
+.destination-stamp .stamp-inner-line { stroke-width: 1; opacity: .74; }
+.destination-stamp strong {
+  min-width: 0;
+  max-width: 100%;
+  font: 400 clamp(1.05rem, 1.63vw, 1.55rem)/1.04 var(--serif);
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+.destination-stamp .icon { width: .98rem; height: .98rem; }
 .destination-stamp time, .stamp-caption {
   color: var(--stamp-ink);
-  font: 750 .65rem/1.3 var(--mono);
-  letter-spacing: .03em;
+  font: 700 clamp(.56rem, .8vw, .68rem)/1.18 var(--mono);
+  text-wrap: balance;
   text-transform: uppercase;
 }
-.stamp-circle { border-radius: 50%; width: min(100%, 10.6rem); aspect-ratio: 1; min-height: 122px; justify-self: center; }
-.stamp-oval { --stamp-ink: #67492f; --stamp-paper: #f2e3d4; --stamp-ring: var(--clay-stamp); --stamp-tilt: 4deg; border-radius: 50%; }
-.stamp-rectangle { --stamp-ink: #515c35; --stamp-paper: #e9ebd1; --stamp-ring: #7e8b55; --stamp-tilt: -3deg; border-radius: 8px; }
-.stamp-octagon { --stamp-ink: #5d4667; --stamp-paper: #eee5ee; --stamp-ring: var(--lilac-stamp); --stamp-tilt: 3deg; border-radius: 22% 7% 21% 7% / 21% 8% 20% 8%; }
+.destination-stamp time { white-space: nowrap; }
+.stamp-rectangular { --stamp-ink: #66517d; --stamp-tilt: 1deg; }
+.stamp-ellipse { --stamp-ink: #49644b; --stamp-tilt: -1.25deg; --stamp-cap: 1.65fr; }
+.stamp-hexagonal { --stamp-ink: #29574a; --stamp-tilt: 1.5deg; }
+.stamp-vintage-ticket { --stamp-ink: #774654; --stamp-tilt: -1deg; }
+.stamp-octagonal { --stamp-ink: #8b4c3a; --stamp-tilt: 1deg; }
+.stamp-barrel { --stamp-ink: #684e37; --stamp-tilt: 1.3deg; --stamp-cap: 1.25fr; }
+.stamp-capsule { --stamp-ink: #776029; --stamp-tilt: -1.3deg; }
 .stamp-slots {
   display: flex;
   flex-wrap: wrap;
@@ -376,20 +409,32 @@
 .ticket-book .boarding-pass { background: #fff9eb; border-radius: 9px; }
 .ticket-book .boarding-pass:hover { transform: translateY(-2px); }
 .ticket-book .boarding-pass:target { outline: 3px solid var(--focus); outline-offset: 3px; }
-.ticket-book .pass-band { padding: .5rem .65rem; }
-.ticket-book .pass-band > :first-child { font-size: 1.42rem; }
-.ticket-book .pass-band > :last-child { font-size: .65rem; }
+.ticket-book .ticket-collection { gap: .78rem; }
+.ticket-book .pass-band { padding: .38rem .65rem; }
+.ticket-book .pass-band > :first-child { font-size: 1.28rem; }
+.ticket-book .pass-band > :last-child { font-size: .61rem; }
 .ticket-book .pass-layout { grid-template-columns: minmax(0, 1fr) clamp(5.8rem, 26%, 9rem); }
-.ticket-book .pass-body { padding: .75rem .8rem .4rem; }
-.ticket-book .pass-details { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.ticket-book .pass-body { padding: .62rem .72rem .3rem; overflow-wrap: anywhere; }
+.ticket-book .pass-body > .eyebrow { margin-bottom: .12rem; }
+.ticket-book .pass-body h3 { font-size: clamp(1.28rem, 2vw, 1.85rem); }
+.ticket-book .pass-body > .muted { margin-top: .06rem; font-size: .85rem; }
+.ticket-book .pass-details {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .32rem .58rem;
+  margin: .56rem 0 .12rem;
+}
+.ticket-book .pass-details dt { font-size: .62rem; }
+.ticket-book .pass-details dd { margin-top: 0; font-size: .9rem; }
+.ticket-book .pass-notes { padding-top: .34rem; font-size: .88rem; }
+.ticket-book .pass-notes p { margin-block: .1rem 0; }
+.ticket-book .pass-notes summary { cursor: pointer; min-height: 26px; }
+.ticket-book .ticket-actions { margin-top: .12rem; gap: .2rem .65rem; flex-wrap: wrap; }
 .ticket-book .ticket-stub .travel-stamp { width: 4.8rem; height: 4.8rem; font-size: .5rem; }
 .ticket-book .ticket-stub .travel-stamp strong { font-size: .61rem; }
 .ticket-book .ticket-stub::before, .ticket-book .ticket-stub::after { background: var(--page-right); }
 @media (min-width: 1100px) {
   .ticket-book .pass-layout { grid-template-columns: minmax(0, 1fr) 5.75rem; }
-  .ticket-book .pass-details { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .52rem; }
-  .ticket-book .pass-details dt { overflow-wrap: anywhere; }
-  .ticket-book .pass-details dd { font-size: .93rem; }
+  .ticket-book .pass-details { grid-template-columns: minmax(0, 1.5fr) repeat(2, minmax(0, 1fr)) auto; }
 }
 .deletion-stamp { margin: 1rem 0; }
 .deletion-stamp .travel-stamp { width: 7rem; height: 7rem; }
@@ -571,7 +616,6 @@
 @media (max-width: 370px) {
   .bookmark { gap: .28rem; font-size: .77rem; }
   .stamp-grid { gap: .55rem; }
-  .destination-stamp strong { font-size: 1.18rem; }
   .identification-frame { align-items: start; flex-direction: column; }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -580,55 +624,24 @@
   .is-turning-forward .book-pages::before, .is-turning-back .book-pages::before { animation: none; }
 }
 
-/* The cells reserve touch clearance. The impressions themselves vary by slot. */
-.stamp-book .collection-heading { margin-bottom: .45rem; }
-.stamp-book .stamp-grid {
-  grid-auto-rows: clamp(4.95rem, 9.7vh, 5.85rem);
-  column-gap: .75rem;
-  row-gap: .65rem;
-  padding: .25rem .3rem .4rem;
+/* Collections grow with their contents; the seal and running footer have their own clearance. */
+:is(.stamp-book, .ticket-book) { --collection-emblem-size: clamp(66px, 6vw, 94px); }
+:is(.stamp-book, .ticket-book) .book-pages {
+  height: auto;
+  min-height: clamp(30rem, calc(100svh - 13.25rem), 54rem);
 }
-.stamp-book .destination-stamp {
-  --stamp-width: 92%;
-  --stamp-rise: 0px;
-  --stamp-angle: -3deg;
-  --stamp-size: 88%;
-  width: min(var(--stamp-width), 13.7rem);
-  height: var(--stamp-size);
-  min-height: 0;
-  justify-self: center;
-  align-self: center;
-  gap: .03rem;
-  padding: .2rem .5rem;
-  transform: translateY(var(--stamp-rise)) rotate(var(--stamp-angle));
+:is(.stamp-book, .ticket-book) .folio-content { flex: 1 0 auto; overflow: visible; }
+:is(.stamp-book, .ticket-book) .book-right .folio-content { padding-bottom: calc(var(--collection-emblem-size) + .7rem); }
+:is(.stamp-book, .ticket-book) .page-emblem { width: var(--collection-emblem-size); }
+:is(.stamp-book, .ticket-book) .folio-content > .folio-section:first-of-type { margin-top: .32rem; }
+.stamp-book .stamp-grid { align-items: stretch; gap: .85rem .8rem; padding: .28rem .2rem; }
+.stamp-book .destination-stamp { width: min(100%, 16rem); justify-self: center; }
+@media (max-width: 720px) {
+  :is(.stamp-book, .ticket-book) .book-pages { min-height: 0; }
 }
-.stamp-book .destination-stamp:nth-child(4n + 2) {
-  --stamp-width: 85%;
-  --stamp-rise: 4px;
-  --stamp-angle: 3deg;
-  --stamp-size: 95%;
-  justify-self: start;
+@media (max-width: 370px) {
+  .stamp-book .stamp-grid { grid-template-columns: minmax(0, 1fr); }
 }
-.stamp-book .destination-stamp:nth-child(4n + 3) {
-  --stamp-width: 83%;
-  --stamp-rise: -2px;
-  --stamp-angle: 2deg;
-  --stamp-size: 93%;
-  justify-self: end;
-}
-.stamp-book .destination-stamp:nth-child(4n) {
-  --stamp-width: 94%;
-  --stamp-rise: 1px;
-  --stamp-angle: -2deg;
-}
-.stamp-book .destination-stamp:nth-child(n + 5) { --stamp-rise: -1px; }
-.stamp-book .stamp-circle { width: min(100%, 7.95rem); aspect-ratio: auto; }
-.stamp-book .destination-stamp:hover,
-.stamp-book .destination-stamp:focus-visible {
-  transform: translateY(var(--stamp-rise)) rotate(0);
-}
-.stamp-book .destination-stamp strong { font-size: clamp(1rem, 1.42vw, 1.38rem); }
-.stamp-book .destination-stamp .icon { width: .82rem; height: .82rem; }
 
 .owner-ledger-book .ledger-summary,
 .owner-visitors-book .ledger-summary {
@@ -831,7 +844,6 @@
     max-width: none;
     font-size: clamp(2.2rem, 3vw, 3.15rem);
   }
-  .stamp-book .stamp-grid { grid-auto-rows: 4.4rem; row-gap: .46rem; }
   .owner-ledger-book .owner-cafes li { padding-block: .32rem; }
   .owner-visitors-book .visitor-list { gap: .38rem; }
   .owner-visitors-book .visitor-ticket { padding-block: .36rem; gap: .18rem .55rem; }
@@ -841,11 +853,6 @@
     flex-wrap: wrap;
     gap: 0 .3rem;
   }
-}
-@media (max-width: 480px) {
-  .stamp-book .stamp-grid { gap: .65rem .55rem; padding-inline: 0; }
-  .stamp-book .destination-stamp { width: 95%; padding-inline: .26rem; }
-  .stamp-book .stamp-circle { width: min(95%, 7.5rem); }
 }
 :root,
 [data-passport-preview="matcha"] { --passport-primary: #1c493b; --passport-dark: #123226; }

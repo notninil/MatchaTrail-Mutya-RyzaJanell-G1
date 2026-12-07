@@ -21,11 +21,12 @@ from .visit_writes import save_visit
 
 
 CHECKIN_ORDER = ("-visited_on", "-created_at", "-pk")
-TICKETS_PER_SPREAD = 2
-STAMPS_PER_SPREAD = 16
+TICKETS_FIRST_SPREAD = 3
+TICKETS_PER_SPREAD = 4
+STAMPS_PER_SPREAD = 12
 
 
-def ticket_spread(checkins, ticket_id):
+def ticket_position(checkins, ticket_id):
     try:
         pk = int(ticket_id)
     except (ValueError, OverflowError):
@@ -35,12 +36,11 @@ def ticket_spread(checkins, ticket_id):
     ticket = get_object_or_404(
         checkins.select_related(None).only("pk", "visited_on", "created_at"), pk=pk,
     )
-    ahead = checkins.filter(
+    return checkins.filter(
         Q(visited_on__gt=ticket.visited_on)
         | Q(visited_on=ticket.visited_on, created_at__gt=ticket.created_at)
         | Q(visited_on=ticket.visited_on, created_at=ticket.created_at, pk__gt=ticket.pk)
     ).count()
-    return ahead // TICKETS_PER_SPREAD + 1
 
 
 def explorer_required(view):
@@ -84,8 +84,6 @@ def checkin_list(request):
         )
         template = "checkins/list.html"
         stamp_view = request.GET.get("view") == "stamps"
-        if not stamp_view and "ticket" in request.GET:
-            page_number = ticket_spread(checkins, request.GET["ticket"])
     else:
         raise PermissionDenied
     warn_if_visit_drift(stats.pop("drift"))
@@ -98,13 +96,20 @@ def checkin_list(request):
     ordered = checkins.order_by(*CHECKIN_ORDER)
     if is_owner:
         paginator = SpreadPaginator(ordered, per_page=6, first_size=5)
+    elif stamp_view:
+        paginator = Paginator(ordered, STAMPS_PER_SPREAD)
     else:
-        paginator = Paginator(ordered, STAMPS_PER_SPREAD if stamp_view else TICKETS_PER_SPREAD)
+        paginator = SpreadPaginator(ordered, per_page=TICKETS_PER_SPREAD, first_size=TICKETS_FIRST_SPREAD)
+        if "ticket" in request.GET:
+            position = ticket_position(checkins, request.GET["ticket"])
+            page_number = paginator.number_for_index(position)
     page_obj = paginator.get_page(page_number)
     records = list(page_obj)
     left_count = (len(records) + 1) // 2
     if is_owner and page_obj.number == 1:
         left_count = min(2, left_count)
+    elif not is_owner and not stamp_view and page_obj.number == 1:
+        left_count = min(1, left_count)
     return render(request, template, {
         "checkins": records,
         "left_records": records[:left_count],
