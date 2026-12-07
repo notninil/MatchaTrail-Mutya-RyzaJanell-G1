@@ -108,8 +108,8 @@ class CheckInTests(TestCase):
             for index in range(33)
         ]
         for role, mode, total, size, ordered in (
-            (self.explorer, "stamps", 3, 16, visits),
-            (self.explorer, "", 17, 2, visits),
+            (self.explorer, "stamps", 3, 12, visits),
+            (self.explorer, "", 9, 4, visits),
             (self.owner, "", 6, 6, [visits[0], self.visit, *visits[1:]]),
         ):
             self.client.force_login(role)
@@ -122,6 +122,14 @@ class CheckInTests(TestCase):
                 self.assertEqual(spread.start_index(), len(seen) + 1)
                 if role == self.owner:
                     self.assertEqual(len(response.context["left_records"]), 2 if number == 1 else 3)
+                else:
+                    chapter = "Stamp collection" if mode else "Boarding passes"
+                    heading = f"<h1>{chapter}</h1>" if number == 1 else f'<h1 class="visually-hidden">{chapter}</h1>'
+                    self.assertContains(response, heading, count=1, html=True)
+                    self.assertNotContains(response, "Destination impressions")
+                    self.assertNotContains(response, "Journey records")
+                    if not mode:
+                        self.assertEqual(len(response.context["left_records"]), 1 if number in (1, total) else 2)
                 self.assertContains(response, f"Spread {number} of {total}")
                 self.assertContains(response, f"{2 * number - 1:02d}</span>")
                 self.assertContains(response, f"{2 * number:02d}</span>")
@@ -134,9 +142,60 @@ class CheckInTests(TestCase):
                 self.assertEqual(response.context["page_obj"].number, expected)
 
         self.client.force_login(self.explorer)
-        response = self.client.get(self.list_url, {"ticket": visits[-1].pk})
-        self.assertEqual(response.context["page_obj"].number, 17)
-        self.assertContains(response, f'id="ticket-{visits[-1].pk}"')
+        for index, number in ((0, 1), (2, 1), (3, 2), (6, 2), (7, 3), (32, 9)):
+            with self.subTest(index=index):
+                ticket = visits[index]
+                response = self.client.get(self.list_url, {"ticket": ticket.pk})
+                self.assertEqual(response.context["page_obj"].number, number)
+                self.assertContains(response, f'id="ticket-{ticket.pk}"', count=1)
+
+    def test_ticket_spread_capacities_reflow_after_create_and_delete(self):
+        for size in range(5):
+            with self.subTest(visits=size):
+                if size:
+                    response = self.client.post(self.create_url, {
+                        **self.data, "visited_on": timezone.localdate() - timedelta(days=size),
+                    })
+                    self.assertRedirects(response, self.list_url)
+                response = self.client.get(self.list_url)
+                self.assertEqual(len(response.context["left_records"]), min(size, 1))
+                self.assertEqual(len(response.context["right_records"]), max(0, min(size, 3) - 1))
+                self.assertEqual(response.context["page_obj"].paginator.num_pages, 1 if size < 4 else 2)
+        last = CheckIn.objects.filter(user=self.explorer).order_by("visited_on").first()
+        response = self.client.post(reverse("checkin_delete", args=[last.pk]))
+        self.assertRedirects(response, self.list_url)
+        self.assertContains(self.client.get(self.list_url, {"page": 2}), "Spread 1 of 1")
+
+    def test_stamp_shapes_are_consistent_and_preserve_full_cafe_names(self):
+        names = ["Midori Matcha House", "Usucha Veranda", "Moss and Whisk", "Tencha Reading Room",
+                 "Ember Tea Counter", "Komorebi Tea Studio", "Little Kyoto Café", "Moon Garden Tea " * 7]
+        cafes = [Cafe.objects.create(name=name.strip()) for name in names]
+        today = timezone.localdate()
+        for days in (0, 1):
+            for cafe in cafes:
+                CheckIn.objects.create(
+                    user=self.explorer, cafe=cafe, drink_name="Matcha latte", rating=4,
+                    visited_on=today - timedelta(days=days),
+                )
+        first = self.client.get(self.list_url, {"view": "stamps"})
+        second = self.client.get(self.list_url, {"view": "stamps", "page": 2})
+        shapes = set()
+        for cafe in cafes:
+            visits = CheckIn.objects.filter(user=self.explorer, cafe=cafe)
+            variants = []
+            for visit in visits:
+                for response in (first, second):
+                    link = f'href="{self.list_url}?ticket={visit.pk}#ticket-{visit.pk}"'
+                    for stamp in response.content.decode().split('<a class="destination-stamp ')[1:]:
+                        opening, content = stamp.split(">", 1)
+                        if link in opening:
+                            variants.append(opening.split('"', 1)[0])
+                            self.assertIn(f"<strong>{cafe.name}</strong>", content)
+                            self.assertIn(visit.visited_on.isoformat(), content)
+            self.assertEqual(len(variants), 2)
+            self.assertEqual(variants[0], variants[1])
+            shapes.add(variants[0])
+        self.assertEqual(len(shapes), 8)
 
     def test_owner_cafe_spread_keeps_non_owned_cafes_out(self):
         cafes = [
