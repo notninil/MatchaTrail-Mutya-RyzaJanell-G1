@@ -122,7 +122,7 @@ Create check-ins through the UI. The seed command assigns **Demo Matcha House** 
 
 For a new account, supply its password through the process environment or enter it at the hidden terminal prompt. Django validates supplied passwords. Regular reruns preserve existing account passwords. Use `python manage.py seed_demo --rotate-passwords` only for an intentional rotation on the designated demo database and supply both new passwords.
 
-Share grading credentials privately with the instructor through the agreed submission channel. Use unique disposable passwords for grading accounts. Previously published demo credentials remain visible in historical commits and PD2 reports. Any account still using a published password remains exposed until its password is rotated.
+For hosted grading, use only the verified synthetic application accounts listed below. Keep all other credentials private. Use unique disposable passwords for grading accounts. Previously published demo credentials remain visible in historical commits and PD2 reports. Any account still using a published password remains exposed until its password is rotated.
 
 ## Deployment (PD4)
 
@@ -137,22 +137,27 @@ MatchaTrail uses Python, Django templates and authentication, hosted Supabase Po
 - Keep `DJANGO_DEBUG=0`. Configure `DJANGO_SECRET_KEY` and `DATABASE_URL` in Render. The application uses TLS to connect to hosted PostgreSQL. Django includes the Render hostname and HTTPS origin in its host and CSRF allowlists. Add any custom domain to both allowlists.
 - Use the dedicated runtime login for the deployed app. Keep database-owner credentials in the owner's private migration session. Never commit credentials or fall back to SQLite in production.
 
-### Deployment steps
+### Production deployment record
 
-1. Open a PR from `deploy/<task>` into `develop`, then a PR from `develop` into `main`. Record the reviewed main SHA.
-2. Keep automation paused for the cutover. Stop and drain the old writers and verify a fresh recoverable backup.
-3. Using the owner's verified PostgreSQL connection, review `python manage.py migrate --plan`, apply the pending migrations with `python manage.py migrate --noinput`, then run `python manage.py reconcile_visits --expect-backend postgresql`. Verify runtime grants for the new tables and the two owned insert sequences.
-4. Apply the dedicated runtime connection and `DJANGO_MAINTENANCE_MODE=0` in Render, align the hosted health probe with `/healthz/`, and deliberately deploy the recorded main SHA.
-5. In a private browser, verify HTTPS, static assets, both role logins, check-in CRUD, Favorites, the Owner dashboard, and the custom 404. Confirm the live SHA. Use only designated synthetic accounts and sample records for hosted testing.
+Application release: `1ab1cbe83caa0d810d5ba2f04353b98eb5455e6a` from `main`. The application was deployed on Render Free with Supabase PostgreSQL and the dedicated `matchatrail_runtime` database role.
 
-### Designated grading accounts
+1. Merged the deployment work branch into `develop`, then merged `develop` into `main` using pull requests.
+2. Paused deploy automation. Deployed the approved main SHA with maintenance enabled, verified `/healthz/` and the write gate, and let the old writers drain. Exported and independently restored the final post-drain backup in an isolated PostgreSQL cluster.
+3. Applied CheckIn migrations `0002_menu_item_review_favorite` and `0003_backfill_visit_details` in a separate owner-controlled PostgreSQL session. Reconciliation found zero drift. Verified the dedicated runtime role's scoped grants on the normalized tables and the two owned insert sequences.
+4. Redeployed the same main SHA with maintenance disabled. Git changes that only finalize submission documentation do not require a new application deployment.
 
-| Role | Hosted account status |
-| --- | --- |
-| Explorer | Verify the designated synthetic login in Batch 2. |
-| Cafe Owner | Verify the designated synthetic login in Batch 2. |
+### Hosted verification
 
-Publish only the verified synthetic usernames and grading passwords after confirming both accounts have `is_staff=False` and `is_superuser=False`. The demo usernames in the local setup above identify seed accounts and do not establish hosted availability.
+Verified public HTTPS, production debug disabled, health and login pages, CSS, JavaScript and images, and the custom 404 page. Hosted checks confirmed both role logins, account settings, role restrictions, Passport navigation, logout, check-in creation and editing, Owner dashboard and guestbook updates, Favorites, and deletion of the test visit. The test restored the Owner's starting visitor count and the original Favorite state. Final read-only reconciliation found zero drift and no pending migrations.
+
+### Synthetic grading accounts
+
+Use the public deployment link to sign in. These are active synthetic application accounts. Both have staff and superuser access disabled. Use **Midori Matcha House** to demonstrate the Explorer check-in and the Owner guestbook.
+
+| Role | Username | Grading password |
+| --- | --- | --- |
+| Explorer | `explorer_demo` | <code>MatchaTrailDemo2026!</code> |
+| Café Owner | `owner_demo` | <code>MatchaTrailDemo2026!</code> |
 
 ## Branching
 
