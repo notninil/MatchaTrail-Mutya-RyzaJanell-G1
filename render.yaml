@@ -8,7 +8,8 @@ services:
     branch: main
     buildCommand: bash build.sh
     startCommand: gunicorn --bind "0.0.0.0:$PORT" matchatrail.wsgi:application
-    healthCheckPath: /login/
+    healthCheckPath: /healthz/
+    autoDeployTrigger: 'off'
     envVars:
       - key: PYTHON_VERSION
         value: "3.14.10"
