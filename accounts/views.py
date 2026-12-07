@@ -6,6 +6,7 @@ from django.contrib.auth.decorators import login_required
 from django.contrib.auth.forms import PasswordChangeForm
 from django.contrib.auth.views import LoginView
 from django.core.exceptions import PermissionDenied
+from django.core.paginator import Paginator
 from django.db import IntegrityError, transaction
 from django.db.models import Avg, Count, F, Max, Q, Window
 from django.db.models.functions import RowNumber
@@ -15,7 +16,10 @@ from django.urls import reverse
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_http_methods
 
-from checkins.models import Cafe, CheckIn
+from checkins.models import Cafe, CheckIn, Favorite
+from checkins.visit_reads import (
+    drink_label, visit_drift, visit_rating, warn_if_visit_drift, with_visit_details,
+)
 from matchatrail.database import unique_violation
 from matchatrail.pagination import SpreadPaginator
 from .forms import ProfileForm, RegistrationForm
@@ -47,11 +51,17 @@ def explorer_dashboard(request):
         raise PermissionDenied
 
     mine = CheckIn.objects.filter(user=request.user)
+    stats = mine.aggregate(total=Count("pk"), drift=Count("pk", filter=visit_drift()))
+    warn_if_visit_drift(stats["drift"])
 
+    saved = Favorite.objects.filter(user=request.user).select_related("cafe").order_by("cafe__name", "cafe_id")
+    saved_page = Paginator(saved, 8).get_page(request.GET.get("saved_page"))
     return render(request, "explorer_dashboard.html", {
+        "saved_page": saved_page,
+        "saved_open": "saved_page" in request.GET,
         "title": "Explorer dashboard",
-        "recent": mine.select_related("cafe").order_by("-visited_on", "-created_at", "-pk")[:3],
-        "total": mine.count(),
+        "recent": mine.select_related("cafe").annotate(visit_drink=drink_label()).order_by("-visited_on", "-created_at", "-pk")[:3],
+        "total": stats["total"],
         "cafes": mine.values("cafe").distinct().count(),
     })
 
@@ -65,20 +75,22 @@ def owner_dashboard(request):
     stats = owned.aggregate(
         cafes=Count("pk", distinct=True),
         visits=Count("checkins"),
-        average=Avg("checkins__rating"),
+        average=Avg(visit_rating("checkins__")),
+        drift=Count("checkins", filter=visit_drift("checkins__")),
         visitors=Count(
             "checkins__user", filter=Q(checkins__user__role=User.Role.EXPLORER), distinct=True,
         ),
     )
+    warn_if_visit_drift(stats.pop("drift"))
     stars = range(1, 6)
-    cafes = owned.annotate(
+    cafes = owned.alias(review_rating=visit_rating("checkins__")).annotate(
         checkin_count=Count("checkins"),
-        avg_rating=Avg("checkins__rating"),
+        avg_rating=Avg("review_rating"),
         latest_visit=Max("checkins__visited_on"),
         unique_visitors=Count(
             "checkins__user", filter=Q(checkins__user__role=User.Role.EXPLORER), distinct=True,
         ),
-        **{f"rating_{star}": Count("checkins", filter=Q(checkins__rating=star)) for star in stars},
+        **{f"rating_{star}": Count("checkins", filter=Q(review_rating=star)) for star in stars},
     ).order_by("name", "pk")
     page_obj = SpreadPaginator(cafes, per_page=8, first_size=4).get_page(request.GET.get("page"))
     records = list(page_obj)
@@ -102,24 +114,27 @@ def add_cafe_insights(cafes, owner, stars):
 
     visits = CheckIn.objects.filter(cafe__owner=owner, cafe_id__in=[cafe.pk for cafe in cafes])
     drinks_by_cafe = defaultdict(list)
-    drinks = visits.values("cafe_id", "drink_name").annotate(
+    drinks = visits.annotate(visit_drink=drink_label()).values("cafe_id", "visit_drink").annotate(
         total=Count("pk"),
-    ).order_by("cafe_id", "-total", "drink_name")
+    ).order_by("cafe_id", "-total", "visit_drink")
     for drink in drinks:
-        drinks_by_cafe[drink["cafe_id"]].append(drink)
+        drinks_by_cafe[drink["cafe_id"]].append({"drink_name": drink["visit_drink"], "total": drink["total"]})
 
     feedback_by_cafe = defaultdict(list)
-    recent_feedback = visits.exclude(notes="").annotate(
+    recent_feedback = with_visit_details(visits).exclude(visit_notes="").annotate(
         feedback_rank=Window(
             RowNumber(),
             partition_by=F("cafe_id"),
             order_by=[F("visited_on").desc(), F("created_at").desc(), F("pk").desc()],
         ),
     ).filter(feedback_rank__lte=3).values(
-        "cafe_id", "visited_on", "drink_name", "rating", "notes",
+        "cafe_id", "visited_on", "visit_drink", "visit_rating", "visit_notes",
     ).order_by("cafe_id", "feedback_rank")
     for feedback in recent_feedback:
-        feedback_by_cafe[feedback["cafe_id"]].append(feedback)
+        feedback_by_cafe[feedback["cafe_id"]].append({
+            "visited_on": feedback["visited_on"], "drink_name": feedback["visit_drink"],
+            "rating": feedback["visit_rating"], "notes": feedback["visit_notes"],
+        })
 
     for cafe in cafes:
         cafe.drink_counts = drinks_by_cafe[cafe.pk]

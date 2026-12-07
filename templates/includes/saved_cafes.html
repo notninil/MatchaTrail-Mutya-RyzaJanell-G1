@@ -1,0 +1,16 @@
+<details class="folio-section saved-cafes" id="saved-cafes"{% if saved_open %} open{% endif %}>
+  <summary>Saved caf&eacute;s{% if saved_page.paginator.count %} ({{ saved_page.paginator.count }}){% endif %}</summary>
+  {% if saved_page.object_list %}
+  <ul class="memory-list">
+    {% for favorite in saved_page %}
+    <li><span>{{ favorite.cafe.name }}</span>{% include "includes/favorite_action.html" with cafe=favorite.cafe saved=True source="overview" page=saved_page.number %}</li>
+    {% endfor %}
+  </ul>
+  {% if saved_page.has_other_pages %}
+  <nav class="actions" aria-label="Saved caf&eacute;s pages">
+    {% if saved_page.has_previous %}<a href="?saved_page={{ saved_page.previous_page_number }}#saved-cafes">Previous</a>{% endif %}
+    {% if saved_page.has_next %}<a href="?saved_page={{ saved_page.next_page_number }}#saved-cafes">Next</a>{% endif %}
+  </nav>
+  {% endif %}
+  {% else %}<p>No saved caf&eacute;s yet. Save a caf&eacute; from one of your visit tickets.</p>{% endif %}
+</details>

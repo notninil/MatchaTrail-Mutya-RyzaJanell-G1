@@ -862,3 +862,7 @@
   --passport-leather-edge: color-mix(in srgb, var(--passport-dark), #15110f 26%);
   --passport-leather-rim: color-mix(in srgb, var(--passport-primary), #b9a276 40%);
 }
+
+.saved-cafes summary { cursor: pointer; font-weight: 700; }
+.saved-cafes li { display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
+.favorite-action button { min-height: 28px; padding: 0; border: 0; background: transparent; color: inherit; text-decoration: underline; }
