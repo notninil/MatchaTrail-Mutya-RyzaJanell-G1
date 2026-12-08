@@ -1,6 +1,6 @@
 # Owner café release procedure
 
-The Owner café expansion has local verification. The hosted application stays on its current release until migration, grants, and Render deployment are explicitly approved. Use a clean checkout of the exact reviewed release commit from `main` with its Python dependencies installed.
+The Owner café expansion is live and verified at application SHA `e43f9400ee83c585dda46d58147cea943bf82d27`. This runbook records the controlled rollout and its recovery steps.
 
 ## 1. Freeze and capture the recovery point
 
@@ -78,3 +78,28 @@ Use exclusively designated synthetic records for the first hosted checks. Verify
 The local Chromium run covered published discovery, hours copy and overnight/closed days, listed and manual drinks, historical editing, role navigation and Owner analytics. Local reconciliation found zero drift. The full SQLite suite passed 109 of 110 tests. The single failure, `test_whitenoise_serves_collected_static_files`, reproduces on the pre-feature Passport baseline and asserts middleware ordering. The expansion leaves the production settings and middleware order unchanged.
 
 Disposable PostgreSQL 18 upgraded a populated 0003 fixture through 0004. Hashes of the existing café, menu, visit and review data matched across the upgrade after excluding the new columns. The previous Passport checkout successfully wrote a normalized visit under the prior runtime grants, and its drink identity defaulted to unlisted. The updated grants passed the Owner and Explorer workflow under the restricted runtime role. The database reported no pending migrations and zero drift.
+
+The first 0004 attempt rolled back at the API access guard. Before committing the corrected migration, the operator revoked API-role privileges on only the new schedule table and its sequence, in the migration transaction. Global default ACLs and unrelated database privileges stayed unchanged. The three sequence advances from the aborted attempt were reproduced locally and retained.
+
+## Production release verification
+
+| Check | Result |
+| --- | --- |
+| Public HTTPS health and login | HTTP 200 on both routes |
+| Login stylesheet, JavaScript and SVG | HTTP 200 with expected media types |
+| Missing URL | HTTP 404 with the custom “A destination off the trail” message |
+| GET /logout/ | HTTP 405 with `Allow: POST, OPTIONS`, consistent with the CSRF-protected POST form |
+
+## Authenticated checks and reconciliation
+
+All 13 authenticated hosted Playwright checks passed, covering Owner and Explorer login, Owner route isolation, draft visibility, weekly hours, menu pricing, publishing, Explorer search and menu browsing, both drink modes, Passport tickets and stamps, Owner feedback, cleanup and both POST logouts.
+
+The final run removed synthetic visit ticket 108, returned the Owner visitor count to baseline and archived synthetic café 30. The earlier passing run archived café 29. Both archived cafés are hidden from Explorer discovery. Verified client TLS 1.3 and final read-only reconciliation reported zero drift.
+
+## Release sign-off
+
+Production migration 0004 and the reviewed runtime grants committed, the pending migration plan was empty, and the effective-access guard passed. Existing record fingerprints matched across migration. Isolated restoration verified the encrypted pre-0004 recovery archive. The application release is deployed and verified.
+
+## Known optional contact field issue
+
+The optional public contact inputs can display Django's `DatabaseDefault` sentinel because the unsaved draft instance uses database defaults without initializing those fields in Python. The email value can block browser validation. Clearing the inputs allows submission. A future form-only correction should set empty strings on new draft instances while preserving saved values on edit and the database defaults. No application fix was applied.
