@@ -107,7 +107,7 @@ An Explorer records a visit to a café: the drink they tried, a 1-5 rating, an o
 
 ## Owner café management and Explorer discovery
 
-This expansion is verified locally and awaits production migration and deployment approval. The hosted verification below covers the existing PD4 release.
+This expansion is live on Render. The approved release is `e43f9400ee83c585dda46d58147cea943bf82d27` from [PR #30](https://github.com/notninil/MatchaTrail-Mutya-RyzaJanell-G1/pull/30).
 
 - **Owner:** Open **Manage cafés** to create a draft, edit its address, city, description and optional public contact details, set weekly hours and list drinks with prices in Philippine pesos. Publish when ready, archive to hide the listing, or restore an archived listing. Owners manage only their own cafés and their menus.
 - **Explorer:** Open **Discover** to search published cafés by name, address or city. Café details show weekly hours and available drinks. Check in from the menu or enter a drink manually with **Other / Not listed on the menu**. The visit appears in the Explorer’s Passport and in the assigned Owner’s visitor check-ins, feedback and analytics.
@@ -151,16 +151,24 @@ MatchaTrail uses Python, Django templates and authentication, hosted Supabase Po
 
 ### Production deployment record
 
-Application release: `1ab1cbe83caa0d810d5ba2f04353b98eb5455e6a` from `main`. The application was deployed on Render Free with Supabase PostgreSQL and the dedicated `matchatrail_runtime` database role.
+Current application release: `e43f9400ee83c585dda46d58147cea943bf82d27` from `main`, live since December 8, 2026 at 4:34:57 PM GMT+8. Render Free uses Supabase PostgreSQL and the dedicated `matchatrail_runtime` database role.
+
+The earlier PD4 deployment used `1ab1cbe83caa0d810d5ba2f04353b98eb5455e6a` and established the normalized visit baseline:
 
 1. Merged the deployment work branch into `develop`, then merged `develop` into `main` using pull requests.
 2. Paused deploy automation. Deployed the approved main SHA with maintenance enabled, verified `/healthz/` and the write gate, and let the old writers drain. Exported and independently restored the final post-drain backup in an isolated PostgreSQL cluster.
 3. Applied CheckIn migrations `0002_menu_item_review_favorite` and `0003_backfill_visit_details` in a separate owner-controlled PostgreSQL session. Reconciliation found zero drift. Verified the dedicated runtime role's scoped grants on the normalized tables and the two owned insert sequences.
 4. Redeployed the same main SHA with maintenance disabled. Git changes that only finalize submission documentation do not require a new application deployment.
 
+For the Owner café release, the team verified a fresh encrypted post-drain backup by restoring it to isolated PostgreSQL. Migration `0004_owner_cafe_catalog` and the scoped runtime grants then passed verification with zero drift and unchanged existing records. The operator deployed the approved SHA manually with maintenance disabled. The [release record](docs/MatchaTrail-Owner-Cafe-Release.md#production-release-verification) documents the ACL correction and the hosted results.
+
 ### Hosted verification
 
 Verified public HTTPS, production debug disabled, health and login pages, CSS, JavaScript and images, and the custom 404 page. Hosted checks confirmed both role logins, account settings, role restrictions, Passport navigation, logout, check-in creation and editing, Owner dashboard and guestbook updates, Favorites, and deletion of the test visit. The test restored the Owner's starting visitor count and the original Favorite state. Final read-only reconciliation found zero drift and no pending migrations.
+
+On the current Owner café release, all 13 authenticated browser checks passed. They covered draft visibility, hours, menu pricing, publishing, Explorer search, listed and manual drinks, tickets, stamps, Owner feedback, cleanup and both logouts. The test visit was deleted, the Owner count was restored, and the test café was archived and hidden from Discover. Post-smoke read-only reconciliation reported zero drift. `GET /logout/` returning 405 is expected because logout uses POST.
+
+**Known usability issue.** The new-café form may prefill the optional public phone and email inputs. Clear those inputs before submitting if the listing has no public contact details. See the [release record](docs/MatchaTrail-Owner-Cafe-Release.md#known-optional-contact-field-issue) for the cause and proposed correction.
 
 ### Synthetic grading accounts
 
