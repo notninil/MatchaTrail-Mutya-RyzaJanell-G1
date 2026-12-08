@@ -3,8 +3,10 @@
   {% if user.role == "owner" %}
   <a class="bookmark bookmark-overview" href="{% url 'owner_dashboard' %}" {% if current == "owner_dashboard" %}aria-current="page"{% endif %}>{% include "includes/icon.html" with icon="compass" %} Overview</a>
   <a class="bookmark bookmark-tickets" href="{% url 'checkin_list' %}" {% if current == "checkin_list" %}aria-current="page"{% endif %}>{% include "includes/icon.html" with icon="ticket" %} Visitor check-ins</a>
+  <a class="bookmark bookmark-overview" href="{% url 'cafe_manage' %}" {% if current == "cafe_manage" %}aria-current="page"{% elif current == "cafe_create" or current == "cafe_manage_detail" or current == "cafe_edit" or current == "cafe_hours" or current == "menu_create" or current == "menu_edit" %}aria-current="location"{% endif %}>{% include "includes/icon.html" with icon="pin" %} Manage cafés</a>
   {% else %}
   <a class="bookmark bookmark-overview" href="{% url 'explorer_dashboard' %}" {% if current == "explorer_dashboard" %}aria-current="page"{% endif %}>{% include "includes/icon.html" with icon="compass" %} Overview</a>
+  <a class="bookmark bookmark-overview" href="{% url 'cafe_discover' %}" {% if current == "cafe_discover" %}aria-current="page"{% elif current == "cafe_detail" %}aria-current="location"{% endif %}>{% include "includes/icon.html" with icon="pin" %} Discover</a>
   <a class="bookmark bookmark-stamps" href="{% url 'checkin_list' %}?view=stamps" {% if current == "checkin_list" and request.GET.view == "stamps" %}aria-current="page"{% endif %}>{% include "includes/icon.html" with icon="leaf" %} Stamps</a>
   <a class="bookmark bookmark-tickets" href="{% url 'checkin_list' %}" {% if current == "checkin_list" and request.GET.view != "stamps" %}aria-current="page"{% elif current == "checkin_create" or current == "checkin_update" or current == "checkin_delete" %}aria-current="location"{% endif %}>{% include "includes/icon.html" with icon="ticket" %} Tickets</a>
   {% endif %}

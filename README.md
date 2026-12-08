@@ -54,7 +54,7 @@ Disposable PostgreSQL 18 is the verified test environment. A read-only probe thr
 
 Visit `/login/` after registering. Login always redirects to `/dashboard/`, which sends Explorers to `/dashboard/explorer/` and Café Owners to `/dashboard/owner/` based on their stored account role. Each dashboard has role-specific content and navigation. Anonymous visitors must log in; accessing another role's dashboard returns HTTP 403. Logout uses a CSRF-protected POST form.
 
-The dashboards also show check-in data for each role (see Core feature below). Explorers can save cafés to Favorites. Map-based discovery and café menu management remain future work.
+The dashboards also show check-in data for each role (see Core feature below). Explorers can save cafés to Favorites.
 
 Public registration always creates Explorers. To prepare a Café Owner for a demo, register a second account and assign its role from the trusted Django shell:
 
@@ -104,6 +104,18 @@ An Explorer records a visit to a café: the drink they tried, a 1-5 rating, an o
 - Only logged-in users can reach check-in pages; anonymous visitors are sent to log in.
 - Users cannot view or change another user's check-ins. Accessing a page meant for another role returns HTTP 403.
 - Every check-in is linked to the user who created it.
+
+## Owner café management and Explorer discovery
+
+This expansion is verified locally and awaits production migration and deployment approval. The hosted verification below covers the existing PD4 release.
+
+- **Owner:** Open **Manage cafés** to create a draft, edit its address, city, description and optional public contact details, set weekly hours and list drinks with prices in Philippine pesos. Publish when ready, archive to hide the listing, or restore an archived listing. Owners manage only their own cafés and their menus.
+- **Explorer:** Open **Discover** to search published cafés by name, address or city. Café details show weekly hours and available drinks. Check in from the menu or enter a drink manually with **Other / Not listed on the menu**. The visit appears in the Explorer’s Passport and in the assigned Owner’s visitor check-ins, feedback and analytics.
+- **Records:** Café visibility and drink listing status are separate from visit history. Renaming a drink archives the old listing and retains its historical label. Favorites, reviews, tickets and stamps continue to use existing records.
+
+Migration `checkins.0004_owner_cafe_catalog` adds `CafeHour` (`checkins_cafehour`), one optional schedule row per café and weekday, with paired opening and closing times. It extends `Cafe` with archive status and public contacts, and `MenuItem` with description, price and listing status. The application now has seven project tables including the custom User, CheckIn, Review and Favorite. Existing active cafés stay visible and historical drink rows default to unlisted.
+
+See the [updated SDD](docs/MatchaTrail-Mutya-RyzaJanell-G1-SDD.pdf) for the ERD and data dictionary and the [Owner café release procedure](docs/MatchaTrail-Owner-Cafe-Release.md) for the separate backup, migration, grants and deployment steps.
 
 ## Demo data and test accounts
 

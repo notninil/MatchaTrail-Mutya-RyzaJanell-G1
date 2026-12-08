@@ -624,6 +624,14 @@
   .is-turning-forward .book-pages::before, .is-turning-back .book-pages::before { animation: none; }
 }
 
+.checkin-form-book .book-pages {
+  height: auto;
+  min-height: clamp(30rem, calc(100svh - 13.25rem), 54rem);
+}
+.checkin-form-book .folio-content { flex: 1 0 auto; overflow: visible; }
+.checkin-form-book .book-right .folio-content { padding-bottom: clamp(5.5rem, 8vw, 8rem); }
+.checkin-form-book [data-manual-drink][hidden] { display: none; }
+
 /* Collections grow with their contents; the seal and running footer have their own clearance. */
 :is(.stamp-book, .ticket-book) { --collection-emblem-size: clamp(66px, 6vw, 94px); }
 :is(.stamp-book, .ticket-book) .book-pages {
