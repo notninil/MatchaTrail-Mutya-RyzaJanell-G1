@@ -3,7 +3,7 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
 from django.core.paginator import Paginator
-from django.db import IntegrityError
+from django.db import IntegrityError, transaction
 from django.db.models import Avg, Count, Exists, OuterRef, Q
 from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
@@ -15,7 +15,7 @@ from matchatrail.database import unique_violation
 from matchatrail.pagination import SpreadPaginator
 
 from .forms import CheckInForm
-from .models import Cafe, CheckIn, Favorite
+from .models import Cafe, CheckIn, Favorite, MenuItem
 from .visit_reads import visit_drift, visit_rating, warn_if_visit_drift, with_visit_details
 from .visit_writes import save_visit
 
@@ -127,7 +127,20 @@ def _save_checkin(request, form, success_message):
         try:
             visit = form.save(commit=False)
             visit.user = request.user
-            save_visit(visit)
+            with transaction.atomic():
+                cafe = Cafe.objects.select_for_update().get(pk=visit.cafe_id)
+                if not cafe.is_active and cafe.pk != form.original_cafe_id:
+                    form.add_error("cafe", "This café is no longer available for check-in.")
+                    return False
+                item = form.cleaned_data.get("catalog_item")
+                if item and not MenuItem.objects.filter(
+                    pk=item.pk, cafe=cafe, status=MenuItem.Status.AVAILABLE, display_name=visit.drink_name,
+                ).exists():
+                    form.add_error("catalog_item", "This drink is no longer available.")
+                    return False
+                save_visit(visit)
+        except Cafe.DoesNotExist:
+            form.add_error("cafe", "This café is no longer available for check-in.")
         except IntegrityError as error:
             if unique_violation(error) not in {
                 "checkins_one_per_cafe_per_day",
@@ -144,7 +157,15 @@ def _save_checkin(request, form, success_message):
 @explorer_required
 @require_http_methods(["GET", "POST"])
 def checkin_create(request):
-    form = CheckInForm(request.POST if request.method == "POST" else None, user=request.user)
+    initial = {}
+    if request.method == "GET":
+        initial = {
+            field: request.GET[field]
+            for field in ("cafe", "catalog_item")
+            if field in request.GET and request.GET[field].isascii()
+            and request.GET[field].isdigit() and len(request.GET[field]) <= 19
+        }
+    form = CheckInForm(request.POST if request.method == "POST" else None, user=request.user, initial=initial)
     if request.method == "POST" and _save_checkin(request, form, "Your check-in was added to your passport."):
         return redirect("checkin_list")
     return render(request, "checkins/form.html", {"form": form, "title": "New check-in", "editing": False})

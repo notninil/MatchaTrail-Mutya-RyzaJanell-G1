@@ -1,0 +1,14 @@
+{% extends "cafes/base.html" %}
+{% block title %}Manage cafés{% endblock %}
+{% block cafe_content %}
+<div class="cafe-heading">
+  <div><p class="eyebrow">Your destinations</p><h1>Manage cafés</h1></div>
+  <a class="button" href="{% url 'cafe_create' %}">{% include "includes/icon.html" with icon="plus" %} Add a café</a>
+</div>
+<ul class="cafe-list">
+  {% for cafe in cafes %}
+  <li><a href="{% url 'cafe_manage_detail' cafe.pk %}"><strong>{{ cafe.name }}</strong></a>
+    <span>{{ cafe.city }} · {% include "cafes/status.html" %}</span></li>
+  {% empty %}<li><p>You have no cafés yet. Add a café to begin a draft.</p></li>{% endfor %}
+</ul>
+{% endblock %}

@@ -1,0 +1,141 @@
+﻿<!doctype html>
+<html lang="en"><meta charset="utf-8"><title>MatchaTrail Software Design Document</title>
+<style>
+@page{size:A4;margin:18mm 19mm}*{box-sizing:border-box}body{margin:0;color:#181818;font:11pt Georgia,serif;line-height:1.42}section{position:relative;height:259mm;break-after:page}section:last-child{break-after:auto}h1,h2,h3{line-height:1.16;margin:0 0 .7em}h1{font-size:21pt}h2{font-size:15pt;margin-top:1em}h3{font-size:12pt;margin-top:1em}p{margin:.55em 0}ul{padding-left:1.2em}li{margin:.35em 0}table{width:100%;border-collapse:collapse;font-size:9.5pt;line-height:1.3;margin:.55em 0 1em}th,td{border:1px solid #777;padding:5px 7px;vertical-align:top;text-align:left}th{background:#edf0eb}code{font:9pt Consolas,monospace}a{color:#183f37}footer{position:absolute;bottom:0;width:100%;border-top:1px solid #aaa;padding-top:5px;text-align:right;font-size:9pt}.cover{text-align:center;padding-top:36mm}.cover h1{font-size:26pt;margin:20mm 0 12mm}.meta{margin:28mm auto 0;text-align:left;display:table}.toc td{border:0;border-bottom:1px dotted #999;padding:9px 2px}.toc td:last-child{text-align:right;width:12%}.minor{font-size:9.5pt}.fig{margin:5mm 0 2mm}.fig svg{width:100%;height:auto;max-height:69mm;display:block}.caption{text-align:center;font-size:9.5pt}.sub{padding-left:1em}.compact td,.compact th{padding:4px 6px}
+</style>
+<section class="cover">
+<p><strong>CSIT327-G1</strong><br>Information Management 2</p>
+<h1>Software Design Document</h1>
+<p><strong>Project Title:</strong> MatchaTrail</p>
+<p><strong>Prepared By:</strong> Mutya, Ryza Janell P.</p>
+<div class="meta"><p><strong>Version:</strong> 1.1</p><p><strong>Date:</strong> December 8, 2026</p><p><strong>Status:</strong> Final design · production rollout pending</p></div>
+<p style="margin-top:21mm"><strong>Deployment</strong><br><a href="https://matchatrail.onrender.com">https://matchatrail.onrender.com</a></p>
+<p><strong>GitHub Repository</strong><br><a href="https://github.com/notninil/MatchaTrail-Mutya-RyzaJanell-G1">https://github.com/notninil/MatchaTrail-Mutya-RyzaJanell-G1</a></p>
+<footer>1</footer></section>
+<section><h1>Revision History Table</h1>
+<table><tr><th>Version</th><th>Date</th><th>Author</th><th>Changes Made</th><th>Status</th></tr>
+<tr><td>0.1</td><td>October 7, 2026</td><td>Mutya, Ryza Janell P.</td><td>Initial system description, feature list, business rules, ERD, relationships, and data dictionary.</td><td>Draft</td></tr>
+<tr><td>0.2</td><td>October 7, 2026</td><td>Mutya, Ryza Janell P.</td><td>Original revised SDD covering the proposed nine-entity design and feature IDs F-01 through F-10.</td><td>Revised draft</td></tr>
+<tr><td>1.0</td><td>December 8, 2026</td><td>Mutya, Ryza Janell P.</td><td>Aligned scope, rules, six-entity ERD and data dictionary with the deployed PD4 release. Recorded hosted verification and final reconciliation.</td><td>Final</td></tr><tr><td>1.1</td><td>December 8, 2026</td><td>Mutya, Ryza Janell P.</td><td>Owner café management and Explorer directory, migration 0004 and local verification.</td><td>Final design</td></tr></table>
+<p>Reference baseline: <em>Mutya-RyzaJanell-SDD 1.pdf</em>, version 0.2, October 7, 2026. This revision preserves the original section order and feature identifiers. Local release verification and hosted PD4 results are distinguished in the Submission Checklist.</p>
+<footer>2</footer></section>
+<section><h1>Table of Contents</h1><table class="toc">
+<tr><td>Revision History Table</td><td>2</td></tr>
+<tr><td><b>1.0 Description of the Proposed System</b><br>1.1 Project Overview · 1.2 Project Information · 1.3 Problem Statement · 1.4 Proposed Solution · 1.5 Objectives · 1.6 Scope · 1.7 Limitations</td><td>4</td></tr>
+<tr><td><b>2.0 Feature List</b><br>2.1 Feature Priorities · 2.2 Feature Descriptions</td><td>5</td></tr>
+<tr><td><b>3.0 Business Rules</b><br>3.1 Business Rules</td><td>6</td></tr>
+<tr><td><b>4.0 Data Modelling</b><br>4.1 Entity Relationship Diagram · 4.2 Entities · 4.3 Relationships</td><td>7</td></tr>
+<tr><td class="sub">4.4 Data Dictionary — User, Cafe and CheckIn</td><td>8</td></tr>
+<tr><td class="sub">4.4 Data Dictionary — MenuItem, Review and Favorite</td><td>9</td></tr>
+<tr><td class="sub">4.4 Data Dictionary — CafeHour and catalogue additions</td><td>10</td></tr><tr><td><b>Submission Checklist</b></td><td>11</td></tr>
+</table><footer>3</footer></section>
+<section><h1>1.0 Description of the Proposed System</h1>
+<h2>1.1 Project Overview</h2><p>MatchaTrail is a web application for Cebu matcha enthusiasts and participating café owners. Explorers record café visits, drink labels, ratings and optional notes in a private Matcha Passport and save cafés to Favorites. Owners manage their assigned listings and review check-ins and feedback. Explorers search published listings by café name, address or city.</p>
+<h2>1.2 Project Information</h2><p><b>Domain:</b> Café visit tracking and feedback. <b>Users:</b> Explorers and Café Owners. <b>Platform:</b> Python, Django, Supabase PostgreSQL, Render Free, Gunicorn and WhiteNoise.</p>
+<h2>1.3 Problem Statement</h2><p>Recommendations and personal visit notes are often scattered across social media and separate lists. Explorers need an organized way to remember drinks and cafés. Owners need a consolidated view of feedback left at their cafés.</p>
+<h2>1.4 Proposed Solution</h2><p>Use role-based dashboards and related PostgreSQL tables to connect each visit to a user, café, recorded drink identity and review. Use the Matcha Passport to present visits and stamps, and Favorites to retain cafés for later reference.</p>
+<h2>1.5 Objectives</h2><ul><li>Maintain at least six related project tables with documented keys, constraints and validation.</li><li>Support secure account access and Explorer visit creation, viewing, editing and deletion.</li><li>Provide Explorer visit summaries and Owner feedback and rating summaries scoped to assigned cafés.</li></ul>
+<h2>1.6 Scope</h2><p>Explorer registration, sign-in and logout, profile and password changes, role dashboards, manual check-ins, visit reviews, Passport themes and stamps, Favorites, and owner-scoped reporting. The locally verified expansion adds Owner listing and menu administration, weekly hours and Explorer discovery. The deployed PD4 baseline is tracked separately in the Submission Checklist.</p>
+<h2>1.7 Limitations</h2><p>Internet access is required. Discovery uses address and city text. Maps, geographic coordinates, galleries and image uploads are outside this release. QR check-ins and persistent badges remain future work. Ordering, payments, inventory, GPS verification, and native mobile apps are outside the project scope.</p>
+<footer>4</footer></section>
+<section><h1>2.0 Feature List</h1>
+<h2>2.1 Feature Priorities</h2><p><b>Must:</b> Accounts, role access, check-ins, visit feedback and Passport. <b>Should:</b> Favorites and role-scoped summaries. <b>Local expansion:</b> Owner listing, menu and hours management, and searchable discovery. <b>Future:</b> QR check-ins, badges and exportable reports. <b>Excluded:</b> ordering, payments, GPS verification, inventory and native apps.</p>
+<h2>2.2 Feature Descriptions</h2>
+<table><tr><th>ID</th><th>Feature and implemented scope</th><th>Project entities used</th></tr>
+<tr><td>F-01</td><td>Explorer registration, role-based login and logout, profile editing and password changes.</td><td>User</td></tr>
+<tr><td>F-02</td><td>Owners create drafts, edit their own listings, publish, archive and restore. Reporting stays scoped to their cafés.</td><td>User, Cafe</td></tr>
+<tr><td>F-03</td><td>Owners manage prices, availability and weekly hours per café. Renames retain historical drink labels.</td><td>Cafe, CafeHour, MenuItem, CheckIn</td></tr>
+<tr><td>F-04</td><td>Explorers search published cafés by name, address or city.</td><td>Cafe, CheckIn</td></tr>
+<tr><td>F-05</td><td>Explorer café details show location, hours, optional contact details and available drinks.</td><td>Cafe, CheckIn</td></tr>
+<tr><td>F-06</td><td>Explorers save and remove cafés and view their personal Favorites list.</td><td>User, Cafe, Favorite</td></tr>
+<tr><td>F-07</td><td>Explorers create, view, edit and delete their own visits. Select a drink at that café or enter a manual label.</td><td>User, Cafe, CheckIn</td></tr>
+<tr><td>F-08</td><td>Each visit can carry one rating and optional notes. The visit form manages the linked review.</td><td>CheckIn, MenuItem, Review</td></tr>
+<tr><td>F-09</td><td>The private Matcha Passport presents visit history, visit-linked details and derived café stamps. Persistent badges are future work.</td><td>User, Cafe, CheckIn, MenuItem, Review</td></tr>
+<tr><td>F-10</td><td>Explorer visit counts and recent journeys. Owner totals, rating distributions and averages, drink counts, and recent feedback for assigned cafés.</td><td>User, Cafe, CheckIn, MenuItem, Review</td></tr></table>
+<footer>5</footer></section>
+<section><h1>3.0 Business Rules</h1><h2>3.1 Business Rules</h2>
+<table class="compact"><tr><th>Original IDs</th><th>Rule in the implemented system</th><th>Enforcement</th></tr>
+<tr><td>BR-01, 02</td><td>Each account is one custom User. Username and email are case-insensitively unique. Role is explorer or owner. Public registration creates Explorers.</td><td>Database uniqueness and role check. Django registration and auth.</td></tr>
+<tr><td>BR-03, 04</td><td>A café can have one owner or be unassigned. Owner dashboards are scoped to assigned cafés. Owners can edit and change visibility only on their own listings.</td><td>Nullable FK, Django owner choices and filtered views.</td></tr>
+<tr><td>BR-05, 06</td><td>Café name is unique. Price bands are codes 1, 2 and 3.</td><td>Database name uniqueness. Django price choices.</td></tr>
+<tr><td>BR-07–09</td><td>One schedule per café and weekday. Closed days have two NULL times. An opening and closing pair can span midnight. Listed drinks require a nonnegative price.</td><td>Database uniqueness and checks. Django form validation.</td></tr>
+<tr><td>BR-10</td><td>A drink identity is unique within its café. It is derived from the exact stored visit label.</td><td>Unique café/key pair. Django synchronization.</td></tr>
+<tr><td>BR-11</td><td>An Explorer can save a café once and can remove their own Favorite.</td><td>Unique user/café pair. Django role and ownership checks.</td></tr>
+<tr><td>BR-12, 13, 23</td><td>Visits are manual and Explorer-owned. One visit per user, café and date. The form rejects future dates and selects active cafés for new visits.</td><td>Database composite unique key. Django role, ownership, date and café validation.</td></tr>
+<tr><td>BR-14–16</td><td>At most one review per visit. One rating from 1–5 and optional notes, edited through the visit. The menu item is scoped to the visit’s café.</td><td>Shared review PK/FK and rating checks. Django form and same-café synchronization.</td></tr>
+<tr><td>BR-17–19</td><td>Persistent badge definitions and awards are future work.</td><td>Passport stamps are derived in the app.</td></tr>
+<tr><td>BR-20</td><td>Referenced cafés and menu items are protected in Django deletion flows. Removing a visit removes its review.</td><td>Django deletion collector and database referential integrity.</td></tr>
+<tr><td>BR-21, 22</td><td>Passport history belongs to its Explorer. Assigned owners see relevant feedback and visit summaries. Visit identity and creation timestamp are retained on edit.</td><td>Django authentication, filtered queries and update flow.</td></tr></table>
+<footer>6</footer></section>
+<section><h1>4.0 Data Modelling</h1><h2>4.1 Entity Relationship Diagram</h2>
+<div class="fig"><svg viewBox="0 0 650 325" role="img" aria-label="Seven application tables and eight foreign-key relationships">
+<defs><style>.box{fill:#f3f6f1;stroke:#253b32;stroke-width:1.3}.rel{stroke:#333;stroke-width:1.3;fill:none}.node{font: bold 14px Arial;fill:#182c24}.att{font: 11px Consolas;fill:#181818}.lab{font: bold 11px Arial;paint-order:stroke;stroke:white;stroke-width:4px;fill:#181818}</style></defs>
+<path class="rel" d="M165 49H480 M93 75V127 M480 63H441V150H409 M165 57H185V180H250 M555 75V238 M409 175H460V267H480 M172 272H250V192"/>
+<rect class="box" x="15" y="16" width="150" height="59"/><text class="node" x="23" y="35">User</text><text class="att" x="23" y="51">accounts_user</text><text class="att" x="23" y="65">PK id</text>
+<rect class="box" x="480" y="16" width="154" height="59"/><text class="node" x="488" y="35">Cafe</text><text class="att" x="488" y="51">checkins_cafe</text><text class="att" x="488" y="65">PK id · FK owner_id?</text>
+<rect class="box" x="15" y="127" width="158" height="65"/><text class="node" x="23" y="145">Favorite</text><text class="att" x="23" y="160">checkins_favorite</text><text class="att" x="23" y="174">PK id</text><text class="att" x="23" y="187">FK user_id, cafe_id</text>
+<rect class="box" x="250" y="116" width="159" height="79"/><text class="node" x="258" y="134">CheckIn</text><text class="att" x="258" y="150">checkins_checkin</text><text class="att" x="258" y="164">PK id</text><text class="att" x="258" y="178">FK user_id, cafe_id,</text><text class="att" x="258" y="191">   menu_item_id?</text>
+<rect class="box" x="15" y="238" width="157" height="64"/><text class="node" x="23" y="258">Review</text><text class="att" x="23" y="274">checkins_review</text><text class="att" x="23" y="289">PK/FK checkin_id</text>
+<rect class="box" x="480" y="238" width="154" height="64"/><text class="node" x="488" y="258">MenuItem</text><text class="att" x="488" y="274">checkins_menuitem</text><text class="att" x="488" y="289">PK id · FK cafe_id</text>
+<path class="rel" d="M589 75V101H212V139H173 M617 75V141"/><rect class="box" x="480" y="141" width="154" height="61"/><text class="node" x="488" y="159">CafeHour</text><text class="att" x="488" y="174">checkins_cafehour</text><text class="att" x="488" y="189">PK id · FK cafe_id</text><g class="lab"><text x="623" y="89">1</text><text x="592" y="133">0..*</text></g>
+<g class="lab"><text x="174" y="43">0..1</text><text x="447" y="43">0..*</text><text x="100" y="89">1</text><text x="100" y="121">0..*</text><text x="190" y="70">1</text><text x="219" y="176">0..*</text><text x="454" y="59">1</text><text x="414" y="145">0..*</text><text x="558" y="87">1</text><text x="559" y="232">0..*</text><text x="415" y="172">0..*</text><text x="465" y="261">0..1</text><text x="256" y="211">1</text><text x="179" y="267">0..1</text><text x="595" y="89">1</text><text x="178" y="135">0..*</text></g>
+</svg></div>
+<p class="caption">Figure 1. MatchaTrail application ERD. <b>?</b> indicates a nullable foreign key.</p>
+<h2>4.2 Entities</h2><p>The seven application tables are User, Cafe, CafeHour, CheckIn, MenuItem, Review and Favorite. The project defines <code>accounts.User</code> as its concrete user model. Its role, contact details and direct ownership, visit and Favorites relationships justify counting it as a project entity. Django auth joins, groups, permissions, content types, session and migration tables are framework support. This is a technical count.</p>
+<h2>4.3 Relationships</h2>
+<table class="compact"><tr><th>Relationship</th><th>Parent per child</th><th>Children per parent</th><th>Django parent deletion</th></tr>
+<tr><td>User → Cafe</td><td>0..1</td><td>0..many</td><td>SET_NULL</td></tr>
+<tr><td>User → CheckIn</td><td>1</td><td>0..many</td><td>CASCADE</td></tr>
+<tr><td>Cafe → CheckIn</td><td>1</td><td>0..many</td><td>PROTECT</td></tr>
+<tr><td>Cafe → CafeHour</td><td>1</td><td>0..7</td><td>CASCADE</td></tr><tr><td>Cafe → MenuItem</td><td>1</td><td>0..many</td><td>CASCADE</td></tr>
+<tr><td>MenuItem → CheckIn</td><td>0..1</td><td>0..many</td><td>PROTECT</td></tr>
+<tr><td>CheckIn → Review</td><td>1</td><td>0..1</td><td>CASCADE</td></tr>
+<tr><td>User / Cafe → Favorite</td><td>1 of each</td><td>0..many</td><td>CASCADE from either</td></tr></table>
+<p class="minor">Django applies these deletion policies through its ORM. PostgreSQL foreign keys enforce referential integrity. Direct SQL does not run the ORM’s deletion collector.</p>
+<footer>7</footer></section>
+<section><h1>4.4 Data Dictionary</h1><p>Every listed column is in the PostgreSQL <code>public</code> schema. Columns are NOT NULL except where marked NULL. Blank text is an empty string. Defaults are Django defaults unless a database default is specified. Page 10 describes migration 0004 additions.</p>
+<h3>User · accounts_user</h3>
+<table class="compact"><tr><th>Column</th><th>PostgreSQL type</th><th>Meaning and constraints</th></tr>
+<tr><td>id</td><td>bigint identity</td><td>Primary key.</td></tr><tr><td>password</td><td>varchar(128)</td><td>Django encoded password or unusable-password marker.</td></tr><tr><td>last_login</td><td>timestamptz, NULL</td><td>Most recent login.</td></tr><tr><td>username</td><td>varchar(150)</td><td>Unique username. lower(username) also unique.</td></tr><tr><td>email</td><td>varchar(254)</td><td>lower(email) unique.</td></tr><tr><td>first_name, last_name</td><td>varchar(150) each</td><td>Profile names. Blank allowed.</td></tr><tr><td>contact_number</td><td>varchar(32)</td><td>Profile contact. Blank allowed.</td></tr><tr><td>role</td><td>varchar(10)</td><td>CHECK explorer or owner. Default explorer.</td></tr><tr><td>is_superuser, is_staff, is_active</td><td>boolean each</td><td>Django auth flags. Defaults false, false and true.</td></tr><tr><td>date_joined</td><td>timestamptz</td><td>Account creation time. Defaults to current time.</td></tr></table>
+<h3>Cafe · checkins_cafe</h3>
+<table class="compact"><tr><th>Column</th><th>Type</th><th>Meaning and constraints</th></tr>
+<tr><td>id</td><td>bigint identity</td><td>Primary key.</td></tr><tr><td>name</td><td>varchar(120)</td><td>Unique café name.</td></tr><tr><td>address, city</td><td>varchar(255), varchar(80)</td><td>Location. City defaults to Cebu City.</td></tr><tr><td>price_range</td><td>varchar(1)</td><td>Django choices 1, 2, 3. Defaults to 2.</td></tr><tr><td>description</td><td>text</td><td>Description. Blank allowed.</td></tr><tr><td>owner_id</td><td>bigint, NULL</td><td>FK to accounts_user.id.</td></tr><tr><td>is_active</td><td>boolean</td><td>Published and available for new visits when true. Model default true; Owner-created drafts start false.</td></tr></table>
+<h3>CheckIn · checkins_checkin</h3>
+<table class="compact"><tr><th>Column</th><th>Type</th><th>Meaning and constraints</th></tr>
+<tr><td>id</td><td>bigint identity</td><td>Primary key.</td></tr><tr><td>user_id, cafe_id</td><td>bigint each</td><td>FKs to accounts_user.id and checkins_cafe.id.</td></tr><tr><td>menu_item_id</td><td>bigint, NULL</td><td>FK to checkins_menuitem.id.</td></tr><tr><td>drink_name, rating, notes</td><td>varchar(100), smallint, text</td><td>Retained legacy values. CHECK rating 1–5. Blank notes allowed, with a Django limit of 500 characters.</td></tr><tr><td>visited_on</td><td>date</td><td>Local date by default. Unique with user_id and cafe_id.</td></tr><tr><td>created_at, updated_at</td><td>timestamptz each</td><td>Set by Django at creation and on save, respectively.</td></tr></table>
+<footer>8</footer></section>
+<section><h1>4.4 Data Dictionary (continued)</h1>
+<h3>MenuItem · checkins_menuitem</h3><table><tr><th>Column</th><th>Type</th><th>Meaning and constraints</th></tr>
+<tr><td>id</td><td>bigint identity</td><td>Primary key.</td></tr><tr><td>cafe_id</td><td>bigint</td><td>FK to checkins_cafe.id.</td></tr><tr><td>display_name</td><td>varchar(100)</td><td>Exact stored drink label.</td></tr><tr><td>identity_key</td><td>varchar(64)</td><td>Lowercase hexadecimal SHA-256 of the stored label. Unique with cafe_id.</td></tr></table>
+<h3>Review · checkins_review</h3><table><tr><th>Column</th><th>Type</th><th>Meaning and constraints</th></tr>
+<tr><td>checkin_id</td><td>bigint</td><td>Shared primary key and FK to checkins_checkin.id. No separate identity sequence.</td></tr><tr><td>rating</td><td>smallint</td><td>CHECK 1–5.</td></tr><tr><td>notes</td><td>text</td><td>Optional text. Blank allowed, with a Django limit of 500 characters.</td></tr></table>
+<h3>Favorite · checkins_favorite</h3><table><tr><th>Column</th><th>Type</th><th>Meaning and constraints</th></tr>
+<tr><td>id</td><td>bigint identity</td><td>Primary key.</td></tr><tr><td>user_id</td><td>bigint</td><td>FK to accounts_user.id. Unique together with cafe_id.</td></tr><tr><td>cafe_id</td><td>bigint</td><td>FK to checkins_cafe.id.</td></tr></table>
+<h2>Migration and Compatibility</h2><p>CheckIn migration 0002 adds the three tables and nullable menu link. Migration 0003 derives café-scoped menu identities and visit reviews from existing check-ins. It preserves the legacy drink, rating and notes fields. The application writes the legacy and normalized representations in one transaction and reads normalized details with a compatibility fallback. Menu-item café consistency is enforced in synchronization. A rollback to legacy writers after backfill can cause drift or fail to delete a visit with a review, so old writers must be stopped for the cutover.</p>
+<p>The application role keeps its versioned table grants. MenuItem and Favorite each own an insert sequence. Review uses the visit key. The privileged migration operation runs separately from the app’s migration-free Render build.</p>
+<footer>9</footer></section>
+<section><h1>4.4 Data Dictionary (continued)</h1>
+<h3>CafeHour · checkins_cafehour</h3><table class="compact"><tr><th>Column</th><th>PostgreSQL type</th><th>Meaning and constraints</th></tr>
+<tr><td>id</td><td>bigint identity</td><td>Primary key.</td></tr><tr><td>cafe_id</td><td>bigint</td><td>Required FK to checkins_cafe.id. Unique with weekday.</td></tr>
+<tr><td>weekday</td><td>smallint</td><td>0 (Monday) through 6 (Sunday).</td></tr><tr><td>opens_at, closes_at</td><td>time without time zone, NULL</td><td>Both NULL when closed. Otherwise both set and unequal. Earlier closing time indicates next day.</td></tr></table>
+<h3>Cafe and MenuItem additions</h3><table class="compact"><tr><th>Column</th><th>PostgreSQL type</th><th>Meaning and constraints</th></tr>
+<tr><td>Cafe.is_archived</td><td>boolean</td><td>Database and Django default false. Archived cafés cannot be active.</td></tr>
+<tr><td>Cafe.public_phone, public_email</td><td>varchar(32), varchar(254)</td><td>Optional listing contacts. Blank database defaults.</td></tr>
+<tr><td>MenuItem.description</td><td>text</td><td>Blank database default.</td></tr>
+<tr><td>MenuItem.price</td><td>numeric(8,2), NULL</td><td>PHP. Nonnegative if set, required for available or unavailable listings.</td></tr>
+<tr><td>MenuItem.status</td><td>varchar(12)</td><td>unlisted, available, unavailable or archived. Database and Django default unlisted.</td></tr></table>
+<h2>Architecture and workflows</h2><p>Django role and ownership checks scope requests before PostgreSQL writes. Manage cafés writes the Owner’s drafts, schedules and catalogue. Discover reads published records and available drinks. Check-in validates café and drink together and synchronizes the visit and review. Passport and Owner analytics read the same visit records.</p>
+<h2>Deployment boundary</h2><p>Migration 0004 adds tables, fields and constraints with compatibility defaults for the previous normalized release. Existing café visibility, drink labels and visit relationships are preserved. A privileged TLS-verified operator applies the migration and scoped grants separately before the migration-free Render deployment. The release runbook specifies backup verification and application rollback with the additive schema retained.</p>
+<footer>10</footer></section>
+<section><h1>Submission Checklist</h1>
+<table><tr><th>Item</th><th>Status and evidence</th></tr>
+<tr><td>Required cover information, revision history and contents</td><td>Included, with the Render URL and public GitHub URL.</td></tr>
+<tr><td>Feature traceability, business rules and seven-entity design</td><td>Included, with PostgreSQL data types, keys, cardinalities, optionality, and ORM deletion behavior.</td></tr>
+<tr><td>Public repository, release workflow and SDD filename</td><td>The application release used deploy/pd4-final → develop → main through pull requests. This document uses docs/MatchaTrail-Mutya-RyzaJanell-G1-SDD.pdf.</td></tr>
+<tr><td>Render Free, hosted PostgreSQL and security settings</td><td>The documented PD4 verification used main application SHA <code>1ab1cbe83caa0d810d5ba2f04353b98eb5455e6a</code> with DEBUG disabled and the dedicated runtime login. Public HTTPS, health, login and representative static assets passed.</td></tr>
+<tr><td>Data migration and reconciliation</td><td>Applied CheckIn migrations 0002 and 0003 after verifying an isolated restore of the final post-drain backup. Final read-only reconciliation reported zero drift and no pending migrations.</td></tr>
+<tr><td>Hosted functional testing</td><td>Both role logins, account settings, authorization, Passport navigation, logout, visit creation and editing, Owner dashboard and guestbook updates, Favorites and the custom 404 passed. The test visit and Favorite were removed.</td></tr>
+<tr><td>Grading accounts and sample data</td><td>Explorer: <code>explorer_demo</code>. Owner: <code>owner_demo</code>. Both are active synthetic accounts with staff and superuser access disabled. Midori Matcha House is the demonstration café. Grading passwords are in the repository README.</td></tr>
+<tr><td>Owner café expansion</td><td>Local browser verification covers hours, catalogue, searchable discovery, listed and manual visits, and role-scoped reporting. Production rollout is pending. The release runbook records the regression and PostgreSQL checks.</td></tr><tr><td>Final submission</td><td>Confirm the final PDF and README on main, open the app in a private window to wake it, then submit the deployment and GitHub links through the official form. Keep the service and database available until grades are released.</td></tr></table>
+<footer>11</footer></section>
+</html>

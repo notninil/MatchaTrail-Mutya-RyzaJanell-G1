@@ -1,0 +1,41 @@
+{% extends "cafes/base.html" %}
+{% load static %}
+{% block extra_head %}{{ block.super }}<script src="{% static 'cafe-hours.js' %}" defer></script>{% endblock %}
+{% block title %}Weekly hours{% endblock %}
+{% block cafe_content %}
+<div class="cafe-heading"><div><p class="eyebrow">{{ cafe.name }}</p><h1>Weekly hours</h1>
+<p>An earlier closing time means the café closes the next day.</p></div></div>
+<form method="post" class="account-form cafe-hours" data-pending>
+  {% csrf_token %}{{ formset.management_form }}{{ formset.non_form_errors }}
+  <noscript><p>Leave both times blank for a closed day.</p></noscript>
+  <div class="cafe-hours-tools" hidden>
+    <button class="text-link" type="button" data-copy-weekdays>Copy Monday to Tuesday–Friday</button>
+    <span role="status" data-copy-status></span>
+  </div>
+  <div class="cafe-hours-columns" aria-hidden="true" hidden>
+    <span>Day</span><span>Status</span><span>Opening time</span><span>Closing time</span>
+  </div>
+  {% for day, form in days %}
+    <div class="cafe-hours-row" role="group" aria-labelledby="hours-day-{{ forloop.counter0 }}">
+      <strong id="hours-day-{{ forloop.counter0 }}">{{ day.label }}</strong>
+      <label class="cafe-hours-status" hidden>
+        <span>Status</span>
+        <select>
+          <option value="open">Open</option>
+          <option value="closed">Closed</option>
+        </select>
+      </label>
+      <div class="form-field">
+        <label for="{{ form.opens_at.id_for_label }}"><span>Opening time</span></label>
+        {{ form.opens_at }}{{ form.opens_at.errors }}
+      </div>
+      <div class="form-field">
+        <label for="{{ form.closes_at.id_for_label }}"><span>Closing time</span></label>
+        {{ form.closes_at }}{{ form.closes_at.errors }}
+      </div>
+      {% if form.non_field_errors %}<div class="form-alert" role="alert">{{ form.non_field_errors }}</div>{% endif %}
+    </div>
+  {% endfor %}
+  <div class="actions"><button class="button" type="submit">Save hours</button><a href="{% url 'cafe_manage_detail' cafe.pk %}">Cancel</a></div>
+</form>
+{% endblock %}

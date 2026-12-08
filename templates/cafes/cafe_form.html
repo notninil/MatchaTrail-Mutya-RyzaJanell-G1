@@ -1,0 +1,16 @@
+{% extends "cafes/base.html" %}
+{% block title %}{% if cafe.pk %}Edit café details{% else %}Add a café{% endif %}{% endblock %}
+{% block cafe_content %}
+<div class="cafe-heading"><div>
+  <p class="eyebrow">{% if cafe.pk %}{{ cafe.name }}{% else %}New destination{% endif %}</p>
+  <h1>{% if cafe.pk %}Edit café details{% else %}Add a café{% endif %}</h1>
+  {% if not cafe.pk %}<p>Start with a draft. Add hours and drinks, then publish when you’re ready.</p>{% endif %}
+</div></div>
+<form method="post" class="account-form cafe-form cafe-details-form" data-pending>
+  {% csrf_token %}
+  {% include "includes/form_fields.html" %}
+  <div class="actions"><button class="button" type="submit">{% if cafe.pk %}Save details{% else %}Create draft{% endif %}</button>
+    {% if cafe.pk %}<a href="{% url 'cafe_manage_detail' cafe.pk %}">Cancel</a>{% else %}<a href="{% url 'cafe_manage' %}">Cancel</a>{% endif %}
+  </div>
+</form>
+{% endblock %}

@@ -1,0 +1,10 @@
+{% extends "cafes/base.html" %}
+{% block title %}{% if item %}Edit drink{% else %}Add a drink{% endif %}{% endblock %}
+{% block cafe_content %}
+<div class="cafe-heading"><div><p class="eyebrow">{{ cafe.name }} · Matcha menu</p><h1>{% if item %}Edit drink{% else %}Add a drink{% endif %}</h1>
+{% if item %}<p>A new name creates a new listing and preserves the original name on past visits.</p>{% endif %}</div></div>
+<form method="post" class="account-form cafe-form">
+  {% csrf_token %}{% include "includes/form_fields.html" %}
+  <div class="actions"><button class="button" type="submit">Save drink</button><a href="{% url 'cafe_manage_detail' cafe.pk %}">Cancel</a></div>
+</form>
+{% endblock %}

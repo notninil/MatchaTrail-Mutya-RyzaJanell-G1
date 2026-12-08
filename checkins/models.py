@@ -20,12 +20,50 @@ class Cafe(models.Model):
         related_name="cafes", limit_choices_to={"role": "owner"},
     )
     is_active = models.BooleanField(default=True)
+    is_archived = models.BooleanField(default=False, db_default=False)
+    public_phone = models.CharField(max_length=32, blank=True, db_default="")
+    public_email = models.EmailField(blank=True, db_default="")
 
     class Meta:
         ordering = ["name"]
+        constraints = [
+            models.CheckConstraint(condition=~models.Q(is_active=True, is_archived=True),
+                                   name="checkins_cafe_archived_not_active"),
+        ]
 
     def __str__(self):
         return self.name
+
+
+class CafeHour(models.Model):
+    class Weekday(models.IntegerChoices):
+        MONDAY = 0, "Monday"
+        TUESDAY = 1, "Tuesday"
+        WEDNESDAY = 2, "Wednesday"
+        THURSDAY = 3, "Thursday"
+        FRIDAY = 4, "Friday"
+        SATURDAY = 5, "Saturday"
+        SUNDAY = 6, "Sunday"
+
+    cafe = models.ForeignKey(Cafe, on_delete=models.CASCADE, related_name="hours")
+    weekday = models.PositiveSmallIntegerField(choices=Weekday)
+    opens_at = models.TimeField(null=True, blank=True)
+    closes_at = models.TimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["weekday"]
+        constraints = [
+            models.UniqueConstraint(fields=["cafe", "weekday"], name="checkins_cafe_one_hours_per_day"),
+            models.CheckConstraint(condition=models.Q(weekday__range=(0, 6)), name="checkins_cafe_valid_weekday"),
+            models.CheckConstraint(
+                condition=(
+                    models.Q(opens_at__isnull=True, closes_at__isnull=True)
+                    | (models.Q(opens_at__isnull=False, closes_at__isnull=False)
+                       & ~models.Q(opens_at=models.F("closes_at")))
+                ),
+                name="checkins_cafe_complete_hours",
+            ),
+        ]
 
 
 class CheckIn(models.Model):
@@ -71,11 +109,31 @@ class MenuItem(models.Model):
     identity_key = models.CharField(
         max_length=64, validators=[RegexValidator(r"\A[a-f0-9]{64}\Z")],
     )
+    class Status(models.TextChoices):
+        UNLISTED = "unlisted", "Historical only"
+        AVAILABLE = "available", "Available"
+        UNAVAILABLE = "unavailable", "Unavailable"
+        ARCHIVED = "archived", "Archived"
+
+    description = models.TextField(blank=True, db_default="")
+    price = models.DecimalField(max_digits=8, decimal_places=2, blank=True, null=True,
+                                validators=[MinValueValidator(0)])
+    status = models.CharField(max_length=12, choices=Status, default=Status.UNLISTED,
+                              db_default=Status.UNLISTED)
 
     class Meta:
         constraints = [
             models.UniqueConstraint(
                 fields=["cafe", "identity_key"], name="checkins_menu_item_cafe_identity",
+            ),
+            models.CheckConstraint(
+                condition=models.Q(status__in=["unlisted", "available", "unavailable", "archived"]),
+                name="checkins_menu_valid_status",
+            ),
+            models.CheckConstraint(
+                condition=(models.Q(price__isnull=True) | models.Q(price__gte=0))
+                & (~models.Q(status__in=["available", "unavailable"]) | models.Q(price__isnull=False)),
+                name="checkins_menu_listing_price",
             ),
         ]
 

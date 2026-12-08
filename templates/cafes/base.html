@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% load static %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'cafes.css' %}">{% endblock %}
+{% block layout %}passport-workspace{% endblock %}
+{% block messages %}{% endblock %}
+{% block content %}
+<div class="open-book cafe-book">
+  <div class="cafe-paper">
+    <header class="folio-top"><span>MatchaTrail</span><span>{% if user.role == "owner" %}Café Guestbook{% else %}Matcha Passport{% endif %}</span></header>
+    {% include "includes/messages.html" %}
+    {% block cafe_content %}{% endblock %}
+  </div>
+</div>
+{% endblock %}
