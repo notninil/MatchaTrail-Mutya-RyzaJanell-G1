@@ -11,6 +11,7 @@
 <link rel="stylesheet" href="{% static 'passport.css' %}?v=leather-3">
 {% include "includes/desk_head.html" %}
 <script src="{% static 'journey.js' %}" defer></script>
+{% block extra_head %}{% endblock %}
 </head>
 <body class="{% if user.is_authenticated %}passport-room{% if user.role == 'owner' %} guestbook-room{% endif %}{% else %}passport-public{% endif %}"{% if user.is_authenticated %} data-passport-interior{% elif request.resolver_match.url_name == "login" %} data-passport-login{% endif %}>
 {% include "includes/heritage_symbols.html" %}

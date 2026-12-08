@@ -1,6 +1,8 @@
 {% extends "passport_base.html" %}
 {% load static %}
+{% block extra_head %}<script src="{% static 'checkin-catalog.js' %}" defer></script>{% endblock %}
 {% block title %}{% if editing %}Edit check-in{% else %}New check-in{% endif %}{% endblock %}
+{% block book_class %}checkin-form-book{% endblock %}
 {% block left_number %}09{% endblock %}{% block right_number %}10{% endblock %}
 {% block left_page %}
 <header class="folio-heading"><p class="eyebrow">Journey entry · {% if editing %}Edit check-in{% else %}New check-in{% endif %}</p><h1>{% if editing %}Update your travel memory.{% else %}Record a new journey.{% endif %}</h1>
@@ -12,7 +14,7 @@
 {% if form.errors %}<div class="form-alert folio-section" role="alert"><p class="error-heading">Your check-in hasn't been saved.</p><p>Check the highlighted fields below.</p></div>{% endif %}
 <form method="post" class="account-form folio-section" data-pending>
   {% csrf_token %}
-  {% include "includes/form_fields.html" %}
+  {% include "includes/form_fields.html" with manual_drink=True %}
   <div class="actions"><button class="button" type="submit">{% if editing %}Save changes{% else %}Add check-in{% endif %} {% include "includes/icon.html" with icon="ticket" %}</button><a class="text-link" href="{% url 'checkin_list' %}">Cancel</a></div>
 </form>
 {% endblock %}

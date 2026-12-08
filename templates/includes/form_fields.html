@@ -2,7 +2,7 @@
 <div class="form-alert" role="alert"><p class="error-heading">{% if login_form %}We couldn't log you in.{% else %}Please check your details.{% endif %}</p>{{ form.non_field_errors }}</div>
 {% endif %}
 {% for field in form %}
-<div class="form-field{% if field.errors %} has-errors{% endif %}">
+<div class="form-field{% if field.errors %} has-errors{% endif %}"{% if manual_drink and field.name == "drink_name" %} data-manual-drink{% endif %}>
   {% if field.name == "rating" %}
     <fieldset class="rating-field"{% if field.errors %} aria-describedby="{{ field.auto_id }}_error"{% endif %}><legend>{{ field.label }}</legend>{{ field }}</fieldset>
   {% else %}

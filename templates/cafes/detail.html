@@ -1,0 +1,30 @@
+{% extends "cafes/base.html" %}
+{% block title %}{{ cafe.name }}{% endblock %}
+{% block cafe_content %}
+<a class="text-link" href="{% url 'cafe_discover' %}">← Discover cafés</a>
+<div class="cafe-heading">
+  <div><p class="eyebrow">{{ cafe.city }}</p><h1>{{ cafe.name }}</h1>{% if cafe.address %}<p>{{ cafe.address }}</p>{% endif %}</div>
+  <a class="button" href="{% url 'checkin_create' %}?cafe={{ cafe.pk }}">New check-in</a>
+</div>
+{% if cafe.description %}<p class="cafe-description">{{ cafe.description|linebreaksbr }}</p>{% endif %}
+{% if cafe.public_phone or cafe.public_email %}
+<p class="cafe-contact">{% if cafe.public_phone %}{{ cafe.public_phone }}{% endif %}{% if cafe.public_phone and cafe.public_email %} · {% endif %}{% if cafe.public_email %}{{ cafe.public_email }}{% endif %}</p>
+{% endif %}
+<div class="cafe-detail-grid">
+  <section aria-labelledby="drinks-heading"><h2 id="drinks-heading">Matcha menu</h2>
+    <ul class="cafe-list menu-list">
+      {% for item in items %}
+      <li><div><strong>{{ item.display_name }}</strong><span>₱{{ item.price|floatformat:2 }}</span>{% if item.description %}<p>{{ item.description }}</p>{% endif %}</div>
+      <a class="text-link" href="{% url 'checkin_create' %}?cafe={{ cafe.pk }}&amp;catalog_item={{ item.pk }}">Check in with this drink<span class="visually-hidden">: {{ item.display_name }}</span></a></li>
+      {% empty %}<li><p>No drinks are currently listed.</p></li>{% endfor %}
+    </ul>
+  </section>
+  <section aria-labelledby="hours-heading"><h2 id="hours-heading">Weekly hours</h2>
+    <dl class="cafe-public-hours">
+    {% for hours in cafe.hours.all %}
+    <div><dt>{{ hours.get_weekday_display }}</dt><dd>{% if hours.opens_at is not None %}{{ hours.opens_at|time:"g:i A" }} – {{ hours.closes_at|time:"g:i A" }}{% if hours.closes_at < hours.opens_at %} next day{% endif %}{% else %}Closed{% endif %}</dd></div>
+    {% empty %}<div><dd>Hours have not been posted.</dd></div>{% endfor %}
+    </dl>
+  </section>
+</div>
+{% endblock %}
