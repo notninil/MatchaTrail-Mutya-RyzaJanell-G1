@@ -1,0 +1,23 @@
+MatchaTrail Owner Café release — authenticated verification record
+
+Render release: e43f9400ee83c585dda46d58147cea943bf82d27 (PR #30).
+Live on December 8, 2026 at 4:34:57 PM GMT+8.
+
+1. Owner login and starting visitor count.
+2. Explorer login and denial of the Owner route.
+3. Owner draft creation and Explorer visibility restriction.
+4. Weekly hours and weekday copy.
+5. Menu creation and price.
+6. Publishing, Explorer search, and menu browsing.
+7. Listed-drink check-in and Passport ticket.
+8. Manual drink edit and Passport stamp.
+9. Owner dashboard and guestbook update.
+10. Synthetic visit removal and restoration of the Owner visitor count.
+11. Synthetic café archive and removal from Discover.
+12. Owner POST logout and expected GET 405 response.
+13. Explorer POST logout and expected GET 405 response.
+
+All thirteen checks passed. Final read-only reconciliation found zero drift.
+
+Release verification source:
+https://github.com/notninil/MatchaTrail-Mutya-RyzaJanell-G1/blob/e7dea379c6bdc2ac4268349d2fc4a2395cc4c6b3/docs/MatchaTrail-Owner-Cafe-Release.md#production-release-verification

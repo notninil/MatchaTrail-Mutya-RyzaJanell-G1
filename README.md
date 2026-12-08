@@ -115,7 +115,7 @@ This expansion is live on Render. The approved release is `e43f9400ee83c585dda46
 
 Migration `checkins.0004_owner_cafe_catalog` adds `CafeHour` (`checkins_cafehour`), one optional schedule row per café and weekday, with paired opening and closing times. It extends `Cafe` with archive status and public contacts, and `MenuItem` with description, price and listing status. The application now has seven project tables including the custom User, CheckIn, Review and Favorite. Existing active cafés stay visible and historical drink rows default to unlisted.
 
-See the [updated SDD](docs/MatchaTrail-Mutya-RyzaJanell-G1-SDD.pdf) for the ERD and data dictionary and the [Owner café release procedure](docs/MatchaTrail-Owner-Cafe-Release.md) for the separate backup, migration, grants and deployment steps.
+See the [final SDD](docs/MatchaTrail-Mutya-RyzaJanell-G1-SDD.pdf) for the ERD and data dictionary, the [editable SDD and rendering notes](docs/MatchaTrail-SDD-Editing.md), and the [Owner café release procedure](docs/MatchaTrail-Owner-Cafe-Release.md) for the backup, migration, grants and deployment steps.
 
 ## Demo data and test accounts
 
