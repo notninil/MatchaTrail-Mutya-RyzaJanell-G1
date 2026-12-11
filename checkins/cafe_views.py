@@ -7,6 +7,7 @@ from django.db import IntegrityError, transaction
 from django.db.models import Q
 from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 from django.views.decorators.http import require_http_methods, require_POST, require_safe
 
 from accounts.models import User
@@ -15,6 +16,29 @@ from .cafe_forms import CafeForm, CatalogForm, WeeklyHoursFormSet
 from .migrations._visit_normalization_v1 import identity_key
 from .models import Cafe, CafeHour, MenuItem
 from .views import explorer_required
+
+
+CAFE_FILTERS = {
+    "all": ("All", Q(), "You have no cafés yet. Add a café to begin a draft."),
+    "published": ("Published", Q(is_active=True, is_archived=False), "You have no published cafés."),
+    "draft": ("Draft", Q(is_active=False, is_archived=False), "You have no draft cafés."),
+    "archived": ("Archived", Q(is_archived=True), "You have no archived cafés."),
+}
+
+
+def status_filter(request):
+    status = request.GET.get("status")
+    return status if status in CAFE_FILTERS else "published"
+
+
+def status_query(request):
+    status = status_filter(request)
+    return f"?status={status}" if status != "published" else ""
+
+
+def manage_redirect(request, pk=None):
+    url = reverse("cafe_manage_detail", args=[pk]) if pk is not None else reverse("cafe_manage")
+    return redirect(url + status_query(request))
 
 
 def owner_required(view):
@@ -40,7 +64,13 @@ def catalog(cafe):
 @owner_required
 @require_safe
 def manage_cafes(request):
-    return render(request, "cafes/manage.html", {"cafes": request.user.cafes.all()})
+    status = status_filter(request)
+    _, predicate, empty_state = CAFE_FILTERS[status]
+    return render(request, "cafes/manage.html", {
+        "cafes": request.user.cafes.filter(predicate), "status": status, "empty_state": empty_state,
+        "filters": [(key, value[0]) for key, value in CAFE_FILTERS.items()],
+        "status_query": status_query(request),
+    })
 
 
 @owner_required
@@ -62,15 +92,19 @@ def edit_cafe(request, pk=None):
                 form.add_error("name", "A café with this name already exists.")
             else:
                 messages.success(request, "Café details saved.")
-                return redirect("cafe_manage_detail", pk=cafe.pk)
-    return render(request, "cafes/cafe_form.html", {"form": form, "cafe": cafe})
+                return manage_redirect(request, cafe.pk)
+    return render(request, "cafes/cafe_form.html", {
+        "form": form, "cafe": cafe, "status_query": status_query(request),
+    })
 
 
 @owner_required
 @require_safe
 def manage_cafe(request, pk):
     cafe = owned_cafe(request, pk)
-    return render(request, "cafes/manage_detail.html", {"cafe": cafe, "items": catalog(cafe)})
+    return render(request, "cafes/manage_detail.html", {
+        "cafe": cafe, "items": catalog(cafe), "status_query": status_query(request),
+    })
 
 
 @owner_required
@@ -84,12 +118,14 @@ def cafe_visibility(request, pk, action):
             cafe.is_active, cafe.is_archived = False, True
         elif (action == "restore") != cafe.is_archived:
             messages.error(request, "This action is unavailable for the current listing status.")
-            return redirect("cafe_manage_detail", pk=pk)
+            return manage_redirect(request, pk)
         else:
             cafe.is_active, cafe.is_archived = True, False
         cafe.save(update_fields=["is_active", "is_archived"])
     messages.success(request, "Café archived." if action == "archive" else "Café is now published.")
-    return redirect("cafe_manage_detail", pk=pk)
+    if request.POST.get("return_to") == "list":
+        return manage_redirect(request)
+    return manage_redirect(request, pk)
 
 
 @owner_required
@@ -108,9 +144,10 @@ def edit_hours(request, pk):
             for day, form in zip(weekdays, formset.forms, strict=True):
                 CafeHour.objects.update_or_create(cafe=cafe, weekday=day, defaults=form.cleaned_data)
             messages.success(request, "Weekly hours saved.")
-            return redirect("cafe_manage_detail", pk=pk)
+            return manage_redirect(request, pk)
     return render(request, "cafes/hours.html", {
         "cafe": cafe, "formset": formset, "days": list(zip(weekdays, formset.forms)),
+        "status_query": status_query(request),
     })
 
 
@@ -152,8 +189,10 @@ def edit_menu_item(request, pk, item_pk=None):
                 form.add_error("display_name", error)
             else:
                 messages.success(request, "Drink saved.")
-                return redirect("cafe_manage_detail", pk=pk)
-    return render(request, "cafes/menu_form.html", {"cafe": cafe, "item": item, "form": form})
+                return manage_redirect(request, pk)
+    return render(request, "cafes/menu_form.html", {
+        "cafe": cafe, "item": item, "form": form, "status_query": status_query(request),
+    })
 
 
 @owner_required
@@ -165,7 +204,7 @@ def archive_menu_item(request, pk, item_pk):
         item.status = MenuItem.Status.ARCHIVED
         item.save(update_fields=["status"])
     messages.success(request, "Drink archived.")
-    return redirect("cafe_manage_detail", pk=pk)
+    return manage_redirect(request, pk)
 
 
 @explorer_required

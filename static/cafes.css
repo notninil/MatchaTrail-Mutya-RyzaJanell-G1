@@ -36,6 +36,22 @@
 }
 .cafe-list strong { font: 400 1.4rem/1.15 var(--serif); }
 .cafe-list span { color: var(--quiet); }
+.cafe-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .4rem;
+}
+.cafe-filters a {
+  padding: .55rem .85rem;
+  border: 1px solid var(--page-line);
+  border-radius: .4rem;
+  color: var(--green);
+}
+.cafe-filters a[aria-current="page"] {
+  background: var(--green);
+  color: #fff8e8;
+}
+.cafe-row-actions form { margin: 0; }
 .menu-list span { display: block; margin-block: .18rem; }
 .menu-list p { max-width: 60ch; }
 .cafe-actions { margin-bottom: 1.35rem; }
