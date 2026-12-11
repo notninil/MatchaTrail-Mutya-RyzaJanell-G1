@@ -3,12 +3,29 @@
 {% block cafe_content %}
 <div class="cafe-heading">
   <div><p class="eyebrow">Your destinations</p><h1>Manage cafés</h1></div>
-  <a class="button" href="{% url 'cafe_create' %}">{% include "includes/icon.html" with icon="plus" %} Add a café</a>
+  <a class="button" href="{% url 'cafe_create' %}{{ status_query }}">{% include "includes/icon.html" with icon="plus" %} Add a café</a>
 </div>
+<nav class="cafe-filters" aria-label="Filter cafés by status">
+  {% for key, label in filters %}
+    <a href="{% url 'cafe_manage' %}{% if key != 'published' %}?status={{ key }}{% endif %}"{% if key == status %} aria-current="page"{% endif %}>{{ label }}</a>
+  {% endfor %}
+</nav>
 <ul class="cafe-list">
   {% for cafe in cafes %}
-  <li><a href="{% url 'cafe_manage_detail' cafe.pk %}"><strong>{{ cafe.name }}</strong></a>
-    <span>{{ cafe.city }} · {% include "cafes/status.html" %}</span></li>
-  {% empty %}<li><p>You have no cafés yet. Add a café to begin a draft.</p></li>{% endfor %}
+  <li>
+    <div><a href="{% url 'cafe_manage_detail' cafe.pk %}{{ status_query }}"><strong>{{ cafe.name }}</strong></a>
+      <span>{{ cafe.city }} · {% include "cafes/status.html" %}</span>
+    </div>
+    {% if cafe.is_archived %}
+      <div class="actions cafe-row-actions">
+        <a class="text-link" href="{% url 'cafe_manage_detail' cafe.pk %}{{ status_query }}">Manage</a>
+        <form method="post" action="{% url 'cafe_visibility' cafe.pk 'restore' %}{{ status_query }}">{% csrf_token %}
+          <input type="hidden" name="return_to" value="list">
+          <button class="text-link" type="submit">Restore</button>
+        </form>
+      </div>
+    {% endif %}
+  </li>
+  {% empty %}<li><p>{{ empty_state }}</p></li>{% endfor %}
 </ul>
 {% endblock %}

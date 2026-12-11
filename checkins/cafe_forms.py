@@ -1,9 +1,16 @@
 from django import forms
+from django.db.models.expressions import DatabaseDefault
 
 from .models import Cafe, MenuItem
 
 
 class CafeForm(forms.ModelForm):
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        for field in ("public_phone", "public_email"):
+            if isinstance(self.initial.get(field), DatabaseDefault):
+                self.initial[field] = ""
+
     class Meta:
         model = Cafe
         fields = (
@@ -15,6 +22,7 @@ class CafeForm(forms.ModelForm):
             "public_phone": "Optional. Explorers can see this on the published listing.",
         }
         widgets = {"description": forms.Textarea(attrs={"rows": 3})}
+
 
 class HoursForm(forms.Form):
     opens_at = forms.TimeField(required=False, widget=forms.TimeInput(format="%H:%M", attrs={"type": "time"}))

@@ -6,7 +6,8 @@ from tempfile import TemporaryDirectory
 from unittest import mock
 
 from django.core.exceptions import ImproperlyConfigured
-from django.test import SimpleTestCase
+from django.core.management import call_command
+from django.test import Client, SimpleTestCase, override_settings
 
 from .database import POSTGRES_ENGINE
 
@@ -85,15 +86,37 @@ class ProductionSettingsTests(SimpleTestCase):
     def test_whitenoise_serves_collected_static_files(self):
         module = self.load_settings()
         middleware = module.MIDDLEWARE
-        self.assertEqual(
-            middleware.index("whitenoise.middleware.WhiteNoiseMiddleware"),
-            middleware.index("django.middleware.security.SecurityMiddleware") + 1,
-        )
+        security = middleware.index("django.middleware.security.SecurityMiddleware")
+        maintenance = middleware.index("matchatrail.maintenance.MaintenanceMiddleware")
+        whitenoise = middleware.index("whitenoise.middleware.WhiteNoiseMiddleware")
+        self.assertLess(security, maintenance)
+        self.assertLess(maintenance, whitenoise)
+        self.assertLess(whitenoise, middleware.index("django.contrib.sessions.middleware.SessionMiddleware"))
         self.assertEqual(
             module.STORAGES["staticfiles"]["BACKEND"],
             "whitenoise.storage.CompressedStaticFilesStorage",
         )
         self.assertTrue(str(module.STATIC_ROOT).endswith("staticfiles"))
+        with TemporaryDirectory() as static_root, override_settings(STATIC_ROOT=static_root, DEBUG=False):
+            call_command("collectstatic", interactive=False, verbosity=0)
+            for enabled in (False, True):
+                with self.subTest(maintenance=enabled), override_settings(MAINTENANCE_MODE=enabled):
+                    client = Client()
+                    for path in ("/healthz/", "/login/", "/static/passport.css"):
+                        response = client.get(path, secure=True)
+                        try:
+                            blocked = enabled and path != "/healthz/"
+                            self.assertEqual(response.status_code, 503 if blocked else 200)
+                            self.assertEqual(response["X-Content-Type-Options"], "nosniff")
+                            if blocked or path == "/healthz/":
+                                self.assertEqual(response["Cache-Control"], "no-store")
+                            if blocked:
+                                self.assertEqual(response["Retry-After"], "300")
+                            elif path.endswith(".css"):
+                                self.assertTrue(response["Content-Type"].startswith("text/css"))
+                                self.assertTrue(b"".join(response.streaming_content))
+                        finally:
+                            response.close()
 
     def test_proxy_forwards_https_scheme(self):
         self.assertEqual(
