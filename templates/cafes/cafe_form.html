@@ -10,7 +10,7 @@
   {% csrf_token %}
   {% include "includes/form_fields.html" %}
   <div class="actions"><button class="button" type="submit">{% if cafe.pk %}Save details{% else %}Create draft{% endif %}</button>
-    {% if cafe.pk %}<a href="{% url 'cafe_manage_detail' cafe.pk %}">Cancel</a>{% else %}<a href="{% url 'cafe_manage' %}">Cancel</a>{% endif %}
+    {% if cafe.pk %}<a href="{% url 'cafe_manage_detail' cafe.pk %}{{ status_query }}">Cancel</a>{% else %}<a href="{% url 'cafe_manage' %}{{ status_query }}">Cancel</a>{% endif %}
   </div>
 </form>
 {% endblock %}

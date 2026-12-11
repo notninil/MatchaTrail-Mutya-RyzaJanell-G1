@@ -5,6 +5,6 @@
 {% if item %}<p>A new name creates a new listing and preserves the original name on past visits.</p>{% endif %}</div></div>
 <form method="post" class="account-form cafe-form">
   {% csrf_token %}{% include "includes/form_fields.html" %}
-  <div class="actions"><button class="button" type="submit">Save drink</button><a href="{% url 'cafe_manage_detail' cafe.pk %}">Cancel</a></div>
+  <div class="actions"><button class="button" type="submit">Save drink</button><a href="{% url 'cafe_manage_detail' cafe.pk %}{{ status_query }}">Cancel</a></div>
 </form>
 {% endblock %}

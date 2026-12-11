@@ -36,6 +36,6 @@
       {% if form.non_field_errors %}<div class="form-alert" role="alert">{{ form.non_field_errors }}</div>{% endif %}
     </div>
   {% endfor %}
-  <div class="actions"><button class="button" type="submit">Save hours</button><a href="{% url 'cafe_manage_detail' cafe.pk %}">Cancel</a></div>
+  <div class="actions"><button class="button" type="submit">Save hours</button><a href="{% url 'cafe_manage_detail' cafe.pk %}{{ status_query }}">Cancel</a></div>
 </form>
 {% endblock %}

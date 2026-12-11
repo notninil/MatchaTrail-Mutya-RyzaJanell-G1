@@ -50,6 +50,66 @@ class OwnerCafeTests(TestCase):
             "visited_on": timezone.localdate() - timedelta(days=days), "notes": "Rich and grassy.",
         })
 
+    def test_contact_fields_render_and_save_blank_or_existing_values(self):
+        self.client.force_login(self.owner)
+        response = self.client.get(reverse("cafe_create"))
+        for field in ("public_phone", "public_email"):
+            self.assertEqual(response.context["form"][field].value(), "")
+        self.assertNotContains(response, "DatabaseDefault")
+        cafe = self.create_cafe(public_phone="", public_email="")
+        self.assertEqual((cafe.public_phone, cafe.public_email), ("", ""))
+        url = reverse("cafe_edit", args=[cafe.pk])
+        saved = {**self.cafe_data, "public_phone": "0321234567"}
+        self.client.post(url, saved)
+        response = self.client.get(url)
+        for field in ("public_phone", "public_email"):
+            self.assertEqual(response.context["form"][field].value(), saved[field])
+            self.assertContains(response, f'value="{saved[field]}"')
+        self.assertNotContains(response, "DatabaseDefault")
+        invalid = self.client.post(url, {**saved, "public_email": "invalid"})
+        self.assertFormError(invalid.context["form"], "public_email", "Enter a valid email address.")
+        cafe.refresh_from_db()
+        self.assertEqual(cafe.public_email, saved["public_email"])
+        self.client.post(url, {**saved, "public_phone": "", "public_email": ""})
+        cafe.refresh_from_db()
+        self.assertEqual((cafe.public_phone, cafe.public_email), ("", ""))
+
+    def test_manage_filters_and_return_links_are_owner_scoped(self):
+        self.client.force_login(self.owner)
+        cafes = {
+            "published": Cafe.objects.create(name="Published One", owner=self.owner),
+            "draft": Cafe.objects.create(name="Draft One", owner=self.owner, is_active=False),
+            "archived": Cafe.objects.create(
+                name="Archived One", owner=self.owner, is_active=False, is_archived=True,
+            ),
+        }
+        Cafe.objects.create(name="Other Owner Only", owner=self.other)
+        url = reverse("cafe_manage")
+        default = self.client.get(url)
+        self.assertContains(default, cafes["published"].name)
+        self.assertNotContains(default, cafes["archived"].name)
+        self.assertNotContains(default, cafes["draft"].name)
+        self.assertContains(default, 'aria-current="page">Published</a>')
+        for status in ("all", *cafes):
+            response = self.client.get(url, {"status": status})
+            href = url if status == "published" else f"{url}?status={status}"
+            self.assertContains(response, f'href="{href}" aria-current="page">{status.title()}</a>')
+            self.assertNotContains(response, "Other Owner Only")
+            for key, cafe in cafes.items():
+                if status in ("all", key):
+                    self.assertContains(response, cafe.name)
+                else:
+                    self.assertNotContains(response, cafe.name)
+        deletion_url = f"{url}{cafes['archived'].pk}/delete/"
+        self.assertEqual(self.client.get(deletion_url).status_code, 404)
+        self.assertEqual(self.client.post(deletion_url).status_code, 404)
+        self.assertTrue(Cafe.objects.filter(pk=cafes["archived"].pk, is_archived=True).exists())
+        response = self.client.post(
+            reverse("cafe_visibility", args=[cafes["archived"].pk, "restore"]) + "?status=archived",
+            {"return_to": "list"}, follow=True,
+        )
+        self.assertContains(response, "You have no archived cafés.")
+
     def test_owner_creation_edit_and_weekly_hours(self):
         cafe = self.create_cafe(owner=self.other.pk, is_active="true")
         self.assertEqual(cafe.owner, self.owner)
